@@ -820,6 +820,36 @@
   .color-field input[type="color"] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--rule); border-radius: 2px; background: var(--card-bg); cursor: pointer; }
   .model-grid.model-three { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 560px) { .model-grid.model-three { grid-template-columns: 1fr; } }
+  .after-body p { margin: 0; font-size: 14px; line-height: 1.55; max-width: 70ch; }
+  .after-body p.bring-step { margin-top: 10px; }
+  .followup { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--rule-soft); border-radius: 2px; background: var(--paper); }
+  .followup span { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.5; }
+  .followup .mini-btn { flex: none; }
+  .model-note a { color: var(--accent); }
+  .group-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); max-width: 72ch; }
+  .group-note[hidden] { display: none; }
+  .players-note { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--card-bg); }
+  .example-note { margin: -8px 0 18px; }
+  .preset-btn.example-btn { border-color: var(--accent); color: var(--accent); }
+  /* Accessibility fixes */
+  .placeholder-text { color: var(--ink-soft); }
+  .preview-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  [data-theme="dark"] .btn.primary, [data-theme="dark"] .btn.primary:hover { color: #0f0e0c; }
+  .preview-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 22px; border-bottom: 1px solid var(--rule-soft); background: var(--paper); font-size: 12px; color: var(--ink-soft); }
+  /* Narrow screens: the prompt sits below the form, so keep Copy within reach */
+  .prompt-bar { display: none; }
+  @media (max-width: 1100px) {
+    .prompt-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--card-bg); border-top: 1px solid var(--ink); box-shadow: 0 -6px 18px -10px rgba(0,0,0,0.35); }
+    .prompt-bar .bar-stats { flex: 1; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-soft); }
+    .prompt-bar .btn { flex: none; }
+    body { padding-bottom: 72px; }
+    .toast { bottom: 84px; }
+    .preview-panel { scroll-margin-top: 200px; }
+  }
+  @media (max-width: 700px) {
+    .masthead { position: static; }
+    .preview-panel { scroll-margin-top: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -833,8 +863,8 @@
       <div class="subtitle">Compose a detailed prompt that has an AI assistant build a playable, single-file learning game for any course, from transfer classes to workforce training.</div>
     </div>
     <div class="masthead-actions">
-      <span class="pill">v1.0</span>
-      <button class="pill" id="themeBtn" type="button" aria-label="Toggle dark mode">Dark mode</button>
+      <span class="pill">v1.3</span>
+      <button class="pill" id="themeBtn" type="button">Dark mode</button>
       <span class="pill accent">For educators</span>
     </div>
   </div>
@@ -845,6 +875,9 @@
 
     <!-- Presets -->
     <div class="presets">
+      <span class="preset-label">New here? →</span>
+      <button class="preset-btn example-btn" id="exampleBtn" type="button">Load an example</button>
+      <span class="preset-break" aria-hidden="true"></span>
       <span class="preset-label">Quick start →</span>
       <button class="preset-btn" data-preset="warmup">Lecture Warm-Up</button>
       <button class="preset-btn" data-preset="review">Exam Review</button>
@@ -857,6 +890,7 @@
       <button class="preset-btn" data-preset="lms">LMS Page</button>
       <button class="preset-btn" data-preset="lab">Computer Lab</button>
     </div>
+    <p class="group-note example-note" id="exampleNote" role="status" hidden></p>
 
     <!-- Section 1: Discipline, Course, Lesson -->
     <section class="section">
@@ -1092,6 +1126,7 @@
             </select>
           </label>
         </div>
+        <p class="group-note players-note" id="playersNote" role="status" hidden></p>
 
         <div class="field-grid two">
           <label class="field">
@@ -1101,6 +1136,7 @@
               <option>Intermediate — practice after instruction</option>
               <option>Advanced — exam-level application</option>
               <option>Mixed — starts easy and ramps up</option>
+              <option>Adaptive — adjusts to how the player is doing</option>
               <option>Player chooses a level at the start</option>
             </select>
           </label>
@@ -1116,8 +1152,8 @@
           </label>
         </div>
 
-        <label class="field">
-          <span class="field-label">When It Is Used</span>
+        <div class="field" role="group" aria-labelledby="whenLabel">
+          <span class="field-label" id="whenLabel">When It Is Used</span>
           <div class="chips" id="whenChips">
             <button type="button" class="chip" data-val="a warm-up before instruction, to surface what players already know">Warm-up</button>
             <button type="button" class="chip" data-val="guided practice right after instruction">Practice after a lesson</button>
@@ -1126,7 +1162,7 @@
             <button type="button" class="chip" data-val="homework or self-study outside class">Homework</button>
             <button type="button" class="chip" data-val="an icebreaker or first-week activity">Icebreaker</button>
           </div>
-        </label>
+        </div>
       </div>
     </section>
 
@@ -1230,10 +1266,6 @@
           <div class="toggle-box">✓</div>
           <span>Countdown timer</span>
         </div>
-        <div class="toggle" data-toggle="sound" tabindex="0" role="switch" aria-checked="false">
-          <div class="toggle-box">✓</div>
-          <span>Sound effects with a mute button</span>
-        </div>
         <div class="toggle" data-toggle="progress" tabindex="0" role="switch" aria-checked="false">
           <div class="toggle-box">✓</div>
           <span>Save progress to resume later</span>
@@ -1255,6 +1287,34 @@
           <span>Printable version for a no-device classroom</span>
         </div>
       </div>
+
+      <div class="panel-presets" style="margin-top: 18px;">
+        <span class="preset-label">Audio →</span>
+        <button type="button" class="mini-btn" id="audioNone">No audio</button>
+      </div>
+      <div class="toggles" id="audioToggles">
+        <div class="toggle" data-toggle="sound" data-audio="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Sound effects (right, wrong, win)</span>
+        </div>
+        <div class="toggle" data-toggle="music" data-audio="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Background music</span>
+        </div>
+        <div class="toggle" data-toggle="narration" data-audio="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Read questions and feedback aloud</span>
+        </div>
+        <div class="toggle" data-toggle="listening" data-audio="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Listening questions (hear it, then answer)</span>
+        </div>
+        <div class="toggle" data-toggle="clips" data-audio="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Slots for my own recorded clips</span>
+        </div>
+      </div>
+      <p class="group-note" id="audioNote">Any audio you add starts switched off for the player, gets its own volume control, and comes with a rule that nothing is conveyed by sound alone. Effects, music, and synthesized sounds are generated in code, so the game stays one file. Recorded clips are separate files that you keep in the same folder as the game.</p>
     </section>
 
     <!-- Section 8: Accessibility & Rigor -->
@@ -1398,8 +1458,49 @@
             </button>
           </div>
         </div>
-        <p class="model-note">Each assistant writes the whole game as one HTML file. If it shows a live preview, play it there and ask for changes in the same chat. Otherwise save the code as a .html file and open it in a browser.</p>
+        <p class="model-note">Each assistant writes the whole game as one HTML file. If it shows a live preview, play it there and ask for changes in the same chat. Otherwise save the code as a .html file and open it in a browser. See <a href="#after" id="afterLink">After You Build It</a> for checking, fixing, and sharing the game.</p>
       </div>
+    </section>
+
+    <!-- Section 11: After You Build It -->
+    <section class="section" id="after">
+      <div class="section-header">
+        <span class="section-number">§ 11</span>
+        <h2 class="section-title">After You Build It</h2>
+        <span class="section-hint">check, fix, share</span>
+      </div>
+      <details class="bring" id="afterPanel">
+        <summary>Six steps from the AI's first draft to a game your students can play</summary>
+        <div class="bring-body after-body">
+          <p class="bring-step">1. Play it twice <span>(about five minutes)</span></p>
+          <p>Play once answering everything correctly and once answering everything wrong. Restart in the middle, and try it on your phone. You are looking for anything that gets stuck, overlaps, or cannot be reached. If the game has audio, turn it on and listen on the speakers or headphones your students will use; sound starts only after the first click or tap.</p>
+
+          <p class="bring-step">2. Check every answer yourself</p>
+          <p>The AI can write a confident wrong answer or mark a right answer wrong. You are the subject expert, so read each question, answer, and explanation before students see them. The notes the AI adds after the game (the SME review and fact-check log, if those personas were on) tell you where to look first.</p>
+
+          <p class="bring-step">3. Ask for fixes in the same chat <span>(copy one, fill in the brackets)</span></p>
+          <div>
+          <div class="followup"><span>Question [number] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.</span><button type="button" class="mini-btn" data-copy="Question [number] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.">Copy</button></div>
+          <div class="followup"><span>When I [what you did], [what went wrong]. Find the cause, fix it, and return the complete file.</span><button type="button" class="mini-btn" data-copy="When I [what you did], [what went wrong]. Find the cause, fix it, and return the complete file.">Copy</button></div>
+          <div class="followup"><span>Add 10 more questions on [topic] at the same difficulty, with explanations, in the same format as the existing question bank.</span><button type="button" class="mini-btn" data-copy="Add 10 more questions on [topic] at the same difficulty, with explanations, in the same format as the existing question bank.">Copy</button></div>
+          <div class="followup"><span>Make the text larger and the buttons easier to tap on a phone. Do not change the questions.</span><button type="button" class="mini-btn" data-copy="Make the text larger and the buttons easier to tap on a phone. Do not change the questions.">Copy</button></div>
+          <div class="followup"><span>Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it.</span><button type="button" class="mini-btn" data-copy="Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it.">Copy</button></div>
+          </div>
+          <p>Always ask for the complete file back. A partial snippet is easy to paste into the wrong place.</p>
+
+          <p class="bring-step">4. Change the content yourself <span>(no AI needed)</span></p>
+          <p>If "Editable question bank" was on, the questions sit in one labeled block near the top of the script. Open the .html file in a plain text editor (Notepad on Windows, TextEdit in plain-text mode on a Mac), edit the text between the quotation marks, and save. Keep a copy of the working file first.</p>
+
+          <p class="bring-step">5. Save the file</p>
+          <p>Download the file from the assistant if it offers a download. Otherwise copy all of the code, paste it into a plain text editor, and save it with a name that ends in .html, such as ohms-law-review.html. Double-click the file to play it in your browser.</p>
+
+          <p class="bring-step">6. Get it to students</p>
+          <p><strong>For one class session:</strong> open the file on the classroom computer and project it. No hosting is needed.</p>
+          <p><strong>For students' own devices:</strong> put the file on a free static web host such as GitHub Pages or Netlify, then post the link in your LMS or embed the page there. Web hosting is the most dependable route. If you asked for slots for your own audio clips, upload the clip files to the same folder as the game.</p>
+          <p><strong>Uploading the file straight to your LMS:</strong> this is the least dependable route. Some systems block the scripts in an uploaded HTML file, and in Canvas that depends on how your college's administrator has set it up. Turn on "Safe to embed in an LMS page" in § 07, and test in student view before you assign it.</p>
+          <p><strong>Before you share:</strong> check that the game asks students for no more than initials or a first name and does not send what they type anywhere. Add your name, the course, and a note that AI tools helped build it.</p>
+        </div>
+      </details>
     </section>
 
     <div class="footer">
@@ -1410,13 +1511,17 @@
   </div>
 
   <!-- ===== Preview Column ===== -->
-  <aside class="preview-panel">
+  <aside class="preview-panel" id="previewPanel">
     <div class="preview-head">
       <h2>The Generated Prompt</h2>
       <span class="preview-model-tag" id="modelTag">→ For Claude</span>
     </div>
     <div class="preview-stats" id="previewStats">0 words</div>
-    <div class="preview-body" id="preview">
+    <div class="preview-opts">
+      <button type="button" class="mini-btn" id="compactBtn" aria-pressed="false">Compact prompt: off</button>
+      <span>Shorter team description, no after-game notes</span>
+    </div>
+    <div class="preview-body" id="preview" tabindex="0" role="region" aria-label="Generated prompt">
       <div class="placeholder-text">Choose a lesson or enter a topic, then select a game type. Your prompt will compose itself here.</div>
     </div>
     <div class="preview-actions">
@@ -1430,8 +1535,14 @@
 
 <footer class="site-footer">
   <p>Game Prompt Studio, adapted with permission from John Sands' <a href="https://sands-mvcc.github.io/AI/gen-games.html" target="_blank" rel="noopener">Game Blueprint Generator</a> and built on the Graphics Prompt Studio. The starter library (<span id="footStats"></span>) lists typical two-year college content, not any one college's syllabus.</p>
-  <p>Works offline: everything is inside this one file. Courses you bring in are saved only in this browser and are shared with the Graphics Prompt Studio when both are opened from the same site; export them to keep or share.</p>
+  <p>Works offline: everything is inside this one file. Courses you bring in are saved only in this browser and are shared with the Graphics Prompt Studio when both are opened from the same site; export them to keep or share. Your current setup is also remembered in this browser until you press Reset.</p>
 </footer>
+
+<div class="prompt-bar" role="region" aria-label="Prompt actions">
+  <span class="bar-stats" id="barStats">No prompt yet</span>
+  <button type="button" class="btn" id="barView">View prompt</button>
+  <button type="button" class="btn primary" id="barCopy">Copy prompt</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 <script type="text/plain" id="starterLibrary">
@@ -2955,7 +3066,7 @@ const PERSONAS = [
     name: () => `${state.subject ? state.subject + ' ' : ''}SME`,
     purpose: 'Owns content accuracy',
     desc: 'Verifies every question, answer, term, and value for the discipline, and writes wrong answers a real student would pick.',
-    role: ctx => `${ctx.subject} Subject Matter Expert (SME): an experienced practitioner and educator in the field who owns accuracy, current terminology, and the discipline's notation and conventions, and checks alignment with ${ctx.course ? ctx.course.name + ' ' + (ctx.course.alignTo || 'exam objectives') : 'the discipline\'s accepted standards'}. Writes and verifies every question, answer, and explanation in the game.`,
+    role: ctx => `${ctx.subject ? ctx.subject + ' ' : ''}Subject Matter Expert (SME): an experienced practitioner and educator in the field who owns accuracy, current terminology, and the discipline's notation and conventions, and checks alignment with ${ctx.course ? ctx.course.name + ' ' + (ctx.course.alignTo || 'exam objectives') : 'the discipline\'s accepted standards'}. Writes and verifies every question, answer, and explanation in the game.`,
     deliverable: ctx => `SME Accuracy Review: confirm that every question, answer, value, and explanation in the game is correct${ctx.course ? ' and within the lesson scope for ' + ctx.course.short : ''}; list anything an instructor should double-check.`
   },
   {
@@ -3067,7 +3178,7 @@ const PERSONAS = [
     name: 'Industry Practitioner',
     purpose: 'Keeps it true to the job',
     desc: 'A working professional who checks that tools, procedures, and scenarios match current workplace practice.',
-    role: ctx => `Industry Practitioner: a working professional in ${ctx.subject} who checks that the tools, procedures, vocabulary, and scenarios in the game match current workplace practice and the credentials employers ask for.`,
+    role: ctx => `Industry Practitioner: a working professional in ${ctx.subject || 'the field'} who checks that the tools, procedures, vocabulary, and scenarios in the game match current workplace practice and the credentials employers ask for.`,
     deliverable: () => `Workplace Relevance Note: the job tasks the game mirrors and any place it simplifies real practice.`
   },
   {
@@ -3093,6 +3204,14 @@ const PERSONAS = [
     desc: 'Writes bug-free, responsive HTML, CSS, and JavaScript in one file that an instructor can read and edit.',
     role: () => `Expert Webpage Developer: writes clean, bug-free, responsive HTML5, CSS, and JavaScript in a single file. Uses semantic elements, handles every game state including restart, tests each interaction mentally before finishing, and comments the code so an instructor can change the content without breaking the game.`,
     deliverable: () => `Developer Notes: how to change the questions, where to host the file (any static host such as GitHub Pages, or an LMS file area), and anything not yet implemented.`
+  },
+  {
+    id: 'audio', group: 'design',
+    name: 'Sound Designer',
+    purpose: 'Shapes what players hear',
+    desc: 'Designs effects, music, and voice that support the content, at comfortable levels, with the game fully playable on mute.',
+    role: () => `Sound Designer: designs every sound the player hears so that audio supports the content instead of distracting from it. Keeps levels consistent and comfortable on classroom speakers and on earbuds, gives each sound one clear meaning, avoids harsh or mocking sounds for mistakes, and makes sure the game is fully playable with the sound off.`,
+    deliverable: () => `Audio Notes: what each sound means, how the player turns each kind of audio on or off, and anything the instructor needs to record or supply.`
   },
   {
     id: 'qa', group: 'design',
@@ -3232,13 +3351,17 @@ const state = {
   extra: '',
   toggles: {
     feedback: true, score: true, summary: true, bank: true, shuffle: true, mobile: true, offline: true,
-    hints: false, leaderboard: false, timer: false, sound: false, progress: false, proof: false,
+    hints: false, leaderboard: false, timer: false, progress: false, proof: false,
     lmsSafe: false, teacher: false, print: false,
+    sound: false, music: false, narration: false, listening: false, clips: false,
     keyboard: true, screenreader: true, contrast: true, motion: true, untimed: true,
     captions: false, textsize: false, dyslexia: false,
     accuracy: true, misconceptions: true, aligned: true, application: false, lowstakes: false, citations: false
   },
-  model: 'claude'
+  model: 'claude',
+  compact: false,
+  activityPersonas: [],
+  outputPersonas: []
 };
 
 const $ = id => document.getElementById(id);
@@ -3663,7 +3786,9 @@ const TYPE_CUES = [
   { re: /\b(?:decid|decision|choos|respond to|prioritiz|trade-?offs?)\w*/i, ids: ['branching', 'tycoon', 'simulation'] },
   { re: /\b(?:scenario|case stud|workplace|on the job|shift|clinical|role[- ]?play|client|patient|guest)\w*/i, ids: ['simulation', 'branching', 'diagnose'] },
   { re: /\b(?:career|certification|credential|pathway|job roles?)\w*/i, ids: ['rpg', 'simulation'], w: 0.8 },
-  { re: /\b(?:calculat|solv|comput|convert|formula|equation|'s law|law of)\w*/i, ids: ['sandbox', 'speedround', 'escape'] },
+  { re: /\b(?:calculat|solv|comput|unit conversion|converting between|formula|equation|'s law|law of)\w*/i, ids: ['sandbox', 'speedround', 'escape'] },
+  { re: /\b(?:in order|in sequence|arrange|rank\b|ranking|events?\b|causes? and effects?|first to last)\w*/i, ids: ['order', 'trivia'] },
+  { re: /\b(?:explain how|describe how|process\b|processes|pathway|mechanism|converted|inputs?\b|outputs?\b|flow of)\w*/i, ids: ['order', 'label', 'sandbox'] },
   { re: /\b(?:variables?|relationship between|effect of|increase|decrease|model\b|predict|simulat|graph)\w*/i, ids: ['sandbox', 'estimate'] },
   { re: /\b(?:estimat|magnitude|approximat|probabilit|how (?:big|small|large|far|much|many)|scale\b)\w*/i, ids: ['estimate', 'sandbox'] },
   { re: /\b(?:budget|financ|invest|manag|resources?|supply|demand|market|revenue|cost|risk|strateg|policy)\w*/i, ids: ['tycoon', 'simulation'] },
@@ -3874,17 +3999,22 @@ function activePersonas() {
 function buildRole(model, ctx) {
   const ps = activePersonas();
   if (!ps.length) {
-    return `You are an expert instructional game designer and front-end developer building a learning game in ${ctx.subject} for ${ctx.grade}. ${MODEL_FLAVOR[model]}`;
+    return `You are an expert instructional game designer and front-end developer building a learning game ${ctx.subject ? 'in ' + ctx.subject + ' ' : ''}for ${ctx.grade}. ${MODEL_FLAVOR[model]}`;
   }
-  let s = `You are a coordinated expert team building a learning game in ${ctx.subject} for ${ctx.grade}. Work as each of the following personas. Every persona shapes the part of the game that matches its expertise and reviews the draft from its own perspective before the final version is delivered:\n`;
+  if (state.compact) {
+    const names = ps.map(p => `${typeof p.name === 'function' ? p.name() : p.name} (${p.purpose.charAt(0).toLowerCase() + p.purpose.slice(1)})`);
+    return `You are a coordinated expert team building a learning game ${ctx.subject ? 'in ' + ctx.subject + ' ' : ''}for ${ctx.grade}: ${names.join('; ')}. Each expert shapes the part of the game that matches their role and reviews it before delivery. Where they disagree, favor content accuracy first, then learning effectiveness, then accessibility, then fun and visual polish. ${MODEL_FLAVOR[model]}`;
+  }
+  let s = `You are a coordinated expert team building a learning game ${ctx.subject ? 'in ' + ctx.subject + ' ' : ''}for ${ctx.grade}. Work as each of the following personas. Every persona shapes the part of the game that matches its expertise and reviews the draft from its own perspective before the final version is delivered:\n`;
   s += ps.map(p => '\n• ' + p.role(ctx)).join('');
   s += `\n\nWhere personas disagree, resolve the conflict in favor of content accuracy first, then learning effectiveness, then accessibility, then fun and visual polish. ${MODEL_FLAVOR[model]}`;
   return s;
 }
 
 function buildTask(model, t, topic) {
+  const files = state.toggles.clips ? 'no external files other than the optional instructor audio clips described under Audio, and no build tools' : 'no external files and no build tools';
   const typeName = t ? `${/^[aeiou]/i.test(t.name) ? 'an' : 'a'} "${t.name}" style` : 'a';
-  return `Build ${typeName} learning game that teaches and reinforces "${topic}." Deliver it as a single-page, self-contained HTML5 file with embedded CSS and JavaScript: no external files and no build tools, so it runs when opened directly in a browser, hosted on a static site such as GitHub Pages, or uploaded to a learning management system.`;
+  return `Build ${typeName} learning game that teaches and reinforces "${topic}." Deliver it as a single-page, self-contained HTML5 file with embedded CSS and JavaScript: ${files}, so it runs when opened directly in a browser, hosted on a static site such as GitHub Pages, or uploaded to a learning management system.`;
 }
 
 function buildLessonContext(ctx) {
@@ -3919,7 +4049,7 @@ function buildScope(ctx) {
 }
 
 function buildContent(topic, subject, grade, objective) {
-  let s = `Topic: ${topic}\nSubject area: ${subject}\nPlayers: ${grade}`;
+  let s = `Topic: ${topic}\nSubject area: ${subject || 'not specified; infer it from the topic'}\nPlayers: ${grade}`;
   if (objective) s += `\nLearning objective: ${objective}`;
   return s;
 }
@@ -3942,10 +4072,12 @@ function buildGameDesign(t) {
     lines.push('Game type: not chosen. Pick the format that best fits the learning objective and say why in one sentence.');
   }
   lines.push(`Number of players: ${state.players}.`);
+  if (needsGroup()) lines.push('This format is normally played by a group. Adapt it for one player, for example by playing against the clock or against simple computer-controlled opponents, and ignore any part of the game-type description that requires teams or a room.');
   if (/Whole class/.test(state.players)) lines.push('Design for one shared screen: the instructor controls the pace, team names can be entered at the start, and a scoreboard is always visible.');
   else if (/Pairs|Small/.test(state.players)) lines.push('Players share one device: show clearly whose turn it is and let players enter their names at the start.');
   lines.push(`Target play time: ${state.time}. Size the game to fit: ${TIME_SIZE[state.time] || 'enough challenges to fill the time'}.`);
   lines.push(`Difficulty: ${state.difficulty}.`);
+  if (/^Adaptive/.test(state.difficulty)) lines.push('Tag every item in the question bank with a difficulty level. Start in the middle, move up after two correct answers in a row, and move down after two misses in a row. Show the current level as progress, never as a label for the player.');
   lines.push(`Where it is played: ${state.setting}.`);
   if (/projector/i.test(state.setting)) lines.push('Use large type and high contrast that can be read from the back of a classroom, and keep all controls reachable from the keyboard.');
   if (/phones/i.test(state.setting)) lines.push('Design for a narrow portrait screen first, with tap targets at least 44 pixels tall and no hover-only interactions.');
@@ -3969,7 +4101,9 @@ function buildLook() {
     `Tone: ${state.tone}.`,
     colorLine(),
     'Give the game a clear visual identity that fits the subject and suits the players. Use readable type, an uncluttered layout, and satisfying feedback when players succeed or make a mistake.',
-    'Draw everything with HTML, CSS, inline SVG, or emoji. Do not link to image, font, or audio files.'
+    state.toggles.clips
+      ? 'Draw everything with HTML, CSS, inline SVG, or emoji. Do not link to image or font files; the only outside files allowed are the instructor audio clips described under Audio.'
+      : 'Draw everything with HTML, CSS, inline SVG, or emoji. Do not link to image, font, or audio files.'
   ];
   if (state.theme.trim()) lines.push(`Theme, story, or scenario: ${state.theme.trim()}`);
   return lines.join('\n');
@@ -3985,13 +4119,32 @@ function buildFeatures() {
   if (g.shuffle) out.push('Write more questions than one play-through needs and draw a random set each time, shuffling answer order, so that replaying is worthwhile.');
   if (g.timer) out.push(g.untimed ? 'A visible countdown timer, with the untimed mode described under Accessibility.' : 'A visible countdown timer.');
   if (g.leaderboard) out.push('A high-score list saved in the browser on this device, with a button to clear it. Ask for initials only, never a full name.');
-  if (g.sound) out.push('Short sound effects generated in code (Web Audio), off until the player turns them on, with a mute button that is always visible.');
   if (g.progress) out.push('Save progress in the browser so a player can close the page and resume later, with a "start over" option.');
   if (g.proof) out.push('A completion screen showing the player\'s typed name, the score, the date and time, and a short completion code, which a student can screenshot or print and submit for credit.');
   if (g.teacher) out.push('An instructor view, opened from a small link on the start screen, with the full answer key, the learning objective, and three debrief questions.');
   if (g.print) out.push('A print-friendly version (a print stylesheet or a "print" button) so the same content can be played on paper in a classroom without devices.');
   if (g.mobile) out.push('Touch-friendly controls and a layout that works from a phone to a desktop. Anything that uses drag-and-drop must also work by tapping.');
   if (g.bank) out.push('Put all questions, answers, and explanations in one clearly commented data block at the top of the script, with a short "how to edit" comment, so an instructor can change the content without touching the game logic.');
+  return out.map(x => '• ' + x).join('\n');
+}
+
+function hasAudio() {
+  const g = state.toggles;
+  return g.sound || g.music || g.narration || g.listening || g.clips;
+}
+
+function buildAudio() {
+  const g = state.toggles, out = [];
+  if (!hasAudio()) return '';
+  if (g.sound) out.push('Sound effects: short, distinct sounds for a correct answer, a wrong answer, a button press, and finishing the game, generated in code with the Web Audio API (no audio files). Keep them brief and pleasant. The sound for a wrong answer must never be harsh or mocking.');
+  if (g.music) out.push('Background music: a gentle, low-volume loop composed in code with the Web Audio API (no audio files). It must be original rather than an imitation of an existing song, fit the tone of the game, and be able to run for the whole game without becoming irritating. Music has its own on/off control.');
+  if (g.narration) out.push('Read-aloud: a "listen" button on every question, set of answer choices, and feedback message that reads the text aloud with the browser\'s built-in speech synthesis (the Web Speech API), plus a setting to read everything automatically and a speed control. Stop any speech in progress when the player moves on. If speech synthesis is not available, hide the read-aloud controls instead of showing an error.');
+  if (g.listening) out.push('Listening questions: wherever it suits the topic, make at least a quarter of the challenges ones in which the player listens and then answers (for example a tone, interval, rhythm, signal, pattern, or spoken term). Synthesize a sound in code only where that can be done accurately. Do not imitate a real recorded sound, such as a heart, an engine, or a spoken accent, with synthesized tones: ' + (g.clips ? 'use an instructor clip slot for those.' : 'leave those out and say which ones would need a recording.') + ' Every listening question has a replay button with unlimited replays.');
+  if (g.clips) out.push('Instructor audio clips: the instructor will record or supply their own audio. Define every clip in one clearly commented list at the top of the script (file name, transcript, and where it is used), load the files from the same folder as the HTML file, and keep the game fully playable when a file is missing by showing the transcript instead. After the game, list each clip file name with a suggested script or description of what to record.');
+  out.push('All audio is off until the player turns it on, because browsers block sound before the first click or tap. Provide one always-visible audio control with a master mute and a separate volume for each kind of audio in use, and remember the setting when browser storage is available.');
+  out.push('Nothing is conveyed by sound alone: every sound cue also has a visible equivalent (text, an icon, or an animation), and every spoken or recorded passage has its text on screen.' + (g.listening ? ' For listening questions, where hearing is the skill being practiced, offer an alternative such as a visual representation of the sound or an equivalent non-audio question, so that a player who cannot hear can still finish the game.' : ''));
+  out.push('Pause or stop all audio when the game is paused, when the player leaves the screen, and when the page is hidden.');
+  if (g.timer && (g.narration || g.listening || g.clips)) out.push('Do not let the countdown timer run while a question\'s audio is playing.');
   return out.map(x => '• ' + x).join('\n');
 }
 
@@ -4028,9 +4181,9 @@ function buildRigor() {
 
 function buildTechnical() {
   const g = state.toggles, out = [];
-  out.push('One .html file with embedded <style> and <script> only.');
+  out.push(g.clips ? 'One .html file with embedded <style> and <script>. The only other files are the optional instructor audio clips, kept in the same folder.' : 'One .html file with embedded <style> and <script> only.');
   out.push(g.offline
-    ? 'No external dependencies of any kind (no CDNs, libraries, web fonts, or image files), so the game plays fully offline.'
+    ? 'No external dependencies of any kind (no CDNs, libraries, web fonts, or image files), so the game plays fully offline' + (g.clips ? ', with or without the instructor audio clips.' : '.')
     : 'Prefer no external dependencies. If a library is truly needed, load it from a major CDN and keep the game usable if it fails to load.');
   out.push('Fully responsive from a phone to a desktop or projector.');
   out.push('Wrap any use of browser storage in try/catch and keep the game fully playable when storage is unavailable.');
@@ -4077,7 +4230,7 @@ const MODEL_URLS = { chatgpt: 'https://chatgpt.com', gemini: 'https://gemini.goo
 function promptBlocks() {
   const t = GAME_TYPES.find(x => x.id === state.gameType);
   const topic = state.topic.trim() || '[TOPIC]';
-  const subject = state.subject || 'general education';
+  const subject = state.subject || '';
   const grade = GRADE_PHRASE[state.grade] || state.grade || 'college students';
   const ctx = { course: getLesson() ? getCourse() : null, lesson: getLesson(), subject, grade };
   const blocks = [];
@@ -4090,14 +4243,17 @@ function promptBlocks() {
   blocks.push(['Game Design', buildGameDesign(t)]);
   blocks.push(['Look & Feel', buildLook()]);
   blocks.push(['Game Features', buildFeatures()]);
+  const au = buildAudio();
+  if (au) blocks.push(['Audio', au]);
   blocks.push(['Accessibility', buildAccess()]);
   const rigor = buildRigor();
   if (rigor.length) blocks.push(['Content Rigor', rigor.map(c => '• ' + c).join('\n')]);
   if (state.extra.trim()) blocks.push(['Other Requirements', state.extra.trim()]);
   blocks.push(['Technical Requirements', buildTechnical()]);
-  const dl = buildDeliverables(ctx);
+  const dl = state.compact ? '' : buildDeliverables(ctx);
   if (dl) blocks.push(['Team Deliverables', dl]);
-  blocks.push([state.model === 'any' ? 'Output' : `Output (${MODEL_NAMES[state.model]})`, buildModelNotes(state.model)]);
+  blocks.push([state.model === 'any' ? 'Output' : `Output (${MODEL_NAMES[state.model]})`,
+    buildModelNotes(state.model) + (state.compact ? ' After the game, add one short list of anything the instructor should double-check.' : '')]);
   return blocks;
 }
 
@@ -4105,7 +4261,7 @@ function hasContent() {
   return state.topic.trim() || state.gameType || getLesson();
 }
 
-function updatePrompt() {
+function renderPrompt() {
   renderTypeRecs();
   const named = state.model !== 'any';
   $('modelTag').textContent = named ? `→ For ${MODEL_NAMES[state.model]}` : '→ For any assistant';
@@ -4581,6 +4737,9 @@ function wireInputs() {
   $('adaAll').addEventListener('click', () => { adaKeys.forEach(k => setToggle(k, true)); updatePrompt(); showToast('All accessibility requirements selected'); });
   $('adaNone').addEventListener('click', () => { adaKeys.forEach(k => setToggle(k, false)); updatePrompt(); showToast('Accessibility requirements cleared'); });
 
+  const audioKeys = [...document.querySelectorAll('.toggle[data-audio]')].map(t => t.dataset.toggle);
+  $('audioNone').addEventListener('click', () => { audioKeys.forEach(k => setToggle(k, false)); updatePrompt(); showToast('Audio removed'); });
+
   $('modelGrid').querySelectorAll('.mcard').forEach(card => {
     card.addEventListener('click', () => {
       $('modelGrid').querySelectorAll('.mcard').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
@@ -4614,10 +4773,19 @@ function wireInputs() {
 
   $('resetBtn').addEventListener('click', () => {
     if (!confirm('Reset all fields?')) return;
+    clearSavedState();
     location.reload();
   });
 
-  document.querySelectorAll('.preset-btn').forEach(btn => {
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Copied. Paste it into the same chat.'));
+  });
+  $('afterLink').addEventListener('click', () => { $('afterPanel').open = true; });
+  const openAfter = () => { if (location.hash === '#after') $('afterPanel').open = true; };
+  window.addEventListener('hashchange', openAfter);
+  openAfter();
+
+  document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
   });
 
@@ -4678,6 +4846,244 @@ function applyPreset(name) {
 }
 
 /* ============================================================
+   Player count check
+   Some game types need more than one player. When one of them is
+   chosen while "Solo" is selected, switch the player count once
+   and say so; if the instructor switches back, keep their choice
+   and tell the AI to adapt the format.
+============================================================ */
+const WHOLE_CLASS = 'Whole class in teams (instructor runs it on the projector)';
+const GROUP_TYPES = {
+  showdown: WHOLE_CLASS, bingo: WHOLE_CLASS, liveguess: WHOLE_CLASS, estimate: WHOLE_CLASS,
+  boardgame: 'Small team (3–4, one device)'
+};
+let lastTypeChecked = null;
+let lastPlayersChecked = null;
+
+function needsGroup() {
+  return !!GROUP_TYPES[state.gameType] && /^Solo/.test(state.players);
+}
+
+function reconcilePlayers() {
+  const note = $('playersNote');
+  const t = GAME_TYPES.find(x => x.id === state.gameType);
+  const typeChanged = state.gameType !== lastTypeChecked;
+  const playersChanged = state.players !== lastPlayersChecked;
+  if (typeChanged && needsGroup()) {
+    const need = GROUP_TYPES[state.gameType];
+    state.players = need;
+    $('players').value = need;
+    note.textContent = `${t.name} needs more than one player, so Number of Players was changed to "${need}". Change it back if you want a one-player version.`;
+    note.hidden = false;
+    showToast('Players updated to fit the game type');
+  } else if (needsGroup()) {
+    note.textContent = `${t.name} is designed for a group. With Solo selected, the prompt asks the AI to adapt it for one player.`;
+    note.hidden = false;
+  } else if (typeChanged || playersChanged) {
+    note.hidden = true;
+  }
+  lastTypeChecked = state.gameType;
+  lastPlayersChecked = state.players;
+}
+
+/* ============================================================
+   Remember the current setup in this browser
+============================================================ */
+const STATE_KEY = 'game-prompt-studio-state-v1';
+const SET_KEYS = ['selected', 'expanded', 'personas'];
+const SELECT_IDS = ['players', 'time', 'difficulty', 'setting', 'style', 'tone'];
+const COLOR_INPUTS = [['ccPrimary', 'primary'], ['ccSecondary', 'secondary'], ['ccBg', 'bg'], ['ccAccent', 'accent']];
+
+function snapshot() {
+  const out = {};
+  Object.keys(state).forEach(k => { out[k] = SET_KEYS.includes(k) ? [...state[k]] : state[k]; });
+  return JSON.parse(JSON.stringify(out));
+}
+const DEFAULT_STATE = snapshot();
+let saveEnabled = true;
+
+function saveState() {
+  if (!saveEnabled) return;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify({ v: 1, state: snapshot() })); } catch (e) {}
+}
+
+function clearSavedState() {
+  saveEnabled = false;
+  try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+}
+
+/* Copy saved values into state, keeping only values this version still understands. */
+function adoptState(s) {
+  const str = k => { if (typeof s[k] === 'string') state[k] = s[k]; };
+  ['topic', 'subject', 'objective', 'theme', 'extra', 'when', 'autoTopic', 'autoObjective'].forEach(str);
+  if (typeof s.grade === 'string' && [...$('grade').options].some(o => o.value === s.grade)) state.grade = s.grade;
+  SELECT_IDS.forEach(id => { if ([...$(id).options].some(o => o.value === s[id])) state[id] = s[id]; });
+  if (PALETTES.some(p => p.id === s.color)) state.color = s.color;
+  if (s.custom) Object.keys(state.custom).forEach(k => { if (/^#[0-9a-f]{6}$/i.test(s.custom[k])) state.custom[k] = s.custom[k]; });
+  if (s.toggles) Object.keys(state.toggles).forEach(k => { if (typeof s.toggles[k] === 'boolean') state.toggles[k] = s.toggles[k]; });
+  if (MODEL_NAMES[s.model]) state.model = s.model;
+  state.gameType = GAME_TYPES.some(t => t.id === s.gameType) ? s.gameType : null;
+  if (Array.isArray(s.personas)) state.personas = new Set(s.personas.filter(id => PERSONAS.some(p => p.id === id)));
+  ['activityPersonas', 'outputPersonas'].forEach(k => { if (Array.isArray(s[k])) state[k] = s[k].filter(id => PERSONAS.some(p => p.id === id)); });
+  state.compact = !!s.compact;
+}
+
+/* Re-select the saved discipline, course, and lesson if they still exist. */
+function adoptCourse(s) {
+  state.discipline = ''; state.course = ''; state.lessonIdx = -1;
+  state.selected = new Set(); state.expanded = new Set();
+  if (typeof s.discipline === 'string' && [...$('discipline').options].some(o => o.value === s.discipline)) state.discipline = s.discipline;
+  $('discipline').value = state.discipline;
+  populateCourses();
+  if (state.discipline && typeof s.course === 'string' && [...$('course').options].some(o => o.value === s.course)) state.course = s.course;
+  $('course').value = state.course;
+  const c = getCourse();
+  if (c && Number.isInteger(s.lessonIdx) && s.lessonIdx >= 0 && s.lessonIdx < c.lessons.length) state.lessonIdx = s.lessonIdx;
+  populateLessons();
+  const L = getLesson();
+  if (L) {
+    const valid = new Set(allConceptKeys(L));
+    if (Array.isArray(s.selected)) state.selected = new Set(s.selected.filter(k => valid.has(k)));
+    if (Array.isArray(s.expanded)) state.expanded = new Set(s.expanded.filter(k => typeof k === 'string'));
+  } else {
+    state.autoTopic = ''; state.autoObjective = '';
+  }
+}
+
+let restored = false;
+function restoreState() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(STATE_KEY)); } catch (e) {}
+  if (!raw || raw.v !== 1 || !raw.state) return;
+  try {
+    adoptState(raw.state);
+    adoptCourse(raw.state);
+    restored = !!(state.topic.trim() || state.gameType || getLesson());
+  } catch (e) { restored = false; }
+}
+
+/* Make every control on the page show what is in state. */
+function syncControls() {
+  $('topic').value = state.topic;
+  $('objective').value = state.objective;
+  $('theme').value = state.theme;
+  $('extra').value = state.extra;
+  if (state.subject) setSubject(state.subject); else $('subject').value = '';
+  $('grade').value = state.grade;
+  SELECT_IDS.concat('color').forEach(id => { $(id).value = state[id]; });
+  COLOR_INPUTS.forEach(([id, key]) => { $(id).value = state.custom[key]; });
+  Object.keys(state.toggles).forEach(k => setToggle(k, !!state.toggles[k]));
+  $('modelGrid').querySelectorAll('.mcard').forEach(c => {
+    const on = c.dataset.model === state.model;
+    c.classList.toggle('selected', on);
+    c.setAttribute('aria-pressed', on);
+  });
+  renderWhenChips();
+  renderSwatches();
+  renderCompact();
+  lastTypeChecked = state.gameType;
+  lastPlayersChecked = state.players;
+}
+
+/* ============================================================
+   Compact prompt
+============================================================ */
+function renderCompact() {
+  const b = $('compactBtn');
+  b.setAttribute('aria-pressed', !!state.compact);
+  b.classList.toggle('primary', !!state.compact);
+  b.textContent = state.compact ? 'Compact prompt: on' : 'Compact prompt: off';
+}
+
+/* ============================================================
+   Examples: complete setups for a quick start or a live demo
+============================================================ */
+const EXAMPLES = [
+  {
+    label: 'Phishing or legitimate? (whole room, projector)',
+    topic: 'Phishing: spotting a fake email', subject: 'Cybersecurity',
+    objective: 'Distinguish legitimate email from phishing attempts by identifying at least four warning signs.',
+    gameType: 'liveguess', players: WHOLE_CLASS, time: '10 minutes',
+    difficulty: 'Mixed — starts easy and ramps up', setting: 'Classroom projector, instructor at the keyboard',
+    when: 'Warm-up', tone: 'Playful / engaging', style: 'Clean and modern (flat shapes, generous spacing)',
+    toggles: { sound: true, teacher: true }, personas: ['sme', 'id', 'game', 'gfx', 'web', 'facil']
+  },
+  {
+    label: "Ohm's law sandbox (one player, any device)",
+    topic: "Ohm's law in a series circuit", subject: 'Engineering / Electronics',
+    objective: "Calculate voltage, current, and resistance in a series circuit using Ohm's law, and predict how changing one value affects the others.",
+    gameType: 'sandbox', players: 'Solo (1 player)', time: '15 minutes',
+    difficulty: 'Intermediate — practice after instruction', setting: 'Any device (phone, tablet, or laptop)',
+    when: 'Practice after a lesson', tone: 'Friendly / approachable', style: 'Control room / HUD (panels, gauges, status lights)',
+    toggles: { hints: true, application: true }, personas: ['sme', 'id', 'game', 'gfx', 'web']
+  },
+  {
+    label: 'Medical terminology match (phones, read-aloud)',
+    topic: 'Medical terminology: prefixes, roots, and suffixes', subject: 'Health / Medical',
+    objective: 'Define common medical prefixes, roots, and suffixes and combine them to interpret unfamiliar terms.',
+    gameType: 'matching', players: 'Solo (1 player)', time: '5 minutes',
+    difficulty: 'Beginner — first exposure to the content', setting: "Students' own phones",
+    when: 'Homework', tone: 'Friendly / approachable', style: 'Clean and modern (flat shapes, generous spacing)',
+    toggles: { narration: true, lowstakes: true }, personas: ['sme', 'id', 'game', 'gfx', 'web', 'plain']
+  }
+];
+let exampleIdx = -1;
+
+function loadExample() {
+  exampleIdx = (exampleIdx + 1) % EXAMPLES.length;
+  const ex = EXAMPLES[exampleIdx];
+  const WHEN = {};
+  $('whenChips').querySelectorAll('.chip').forEach(c => { WHEN[c.textContent.trim()] = c.dataset.val; });
+  /* Start from a clean setup so every example loads the same way each time. */
+  const keepModel = state.model, keepCompact = state.compact;
+  adoptState(DEFAULT_STATE);
+  adoptCourse({});
+  state.model = keepModel; state.compact = keepCompact;
+  ['topic', 'subject', 'objective', 'gameType', 'players', 'time', 'difficulty', 'setting', 'tone', 'style'].forEach(k => { state[k] = ex[k]; });
+  state.when = WHEN[ex.when] || '';
+  Object.assign(state.toggles, ex.toggles);
+  state.personas = new Set(ex.personas);
+  renderCourseMeta();
+  renderLesson();
+  renderPersonas();
+  renderTypeCards();
+  renderFitNote();
+  syncControls();
+  $('playersNote').hidden = true;
+  updatePrompt();
+  showToast('Example loaded. Click again for another.');
+  $('exampleNote').textContent = `Example ${exampleIdx + 1} of ${EXAMPLES.length}: ${ex.label}. Change anything you like, or click again for the next one.`;
+  $('exampleNote').hidden = false;
+}
+
+/* ============================================================
+   Prompt bar for narrow screens, where the prompt sits below the form
+============================================================ */
+function syncPromptBar() {
+  const txt = buildPlainTextPrompt();
+  const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+  $('barStats').textContent = words ? `${words.toLocaleString()} words` : 'No prompt yet';
+}
+
+function updatePrompt() {
+  reconcilePlayers();
+  renderPrompt();
+  syncPromptBar();
+  saveState();
+}
+
+function wireExtras() {
+  $('exampleBtn').addEventListener('click', loadExample);
+  $('compactBtn').addEventListener('click', () => { state.compact = !state.compact; renderCompact(); updatePrompt(); });
+  $('barCopy').addEventListener('click', () => $('copyBtn').click());
+  $('barView').addEventListener('click', () => {
+    const el = $('previewPanel');
+    el.scrollIntoView({ block: 'start' });
+    $('preview').focus({ preventScroll: true });
+  });
+}
+
+/* ============================================================
    Toast
 ============================================================ */
 function showToast(msg) {
@@ -4700,6 +5106,7 @@ function showToast(msg) {
   $('footStats').textContent = `${LIB_STATS.disciplines} disciplines, ${LIB_STATS.courses} courses`;
   loadMy();
   populateDisciplines();
+  restoreState();
   renderCourseMeta();
   renderPersonas();
   renderTypeCards();
@@ -4708,7 +5115,11 @@ function showToast(msg) {
   wireInputs();
   wireBring();
   wireLessonPanel();
+  wireExtras();
+  syncControls();
+  renderFitNote();
   updatePrompt();
+  if (restored) showToast('Picked up where you left off');
 })();
 </script>
 

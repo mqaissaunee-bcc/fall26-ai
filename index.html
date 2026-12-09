@@ -12,7 +12,7 @@
     (<a class="btn" href="your-file.html" target="_blank" rel="noopener">Open workshop materials <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>), and update the "In this session" list.
   - data-date (YYYY-MM-DD) drives the automatic "Next up" and "Completed" labels.
   - To add a companion resource to a workshop, copy the <div class="extra"> block in Workshop 3,
-    or the <div class="new-tool"> block in Workshop 4 for a new tool.
+    or the <div class="new-tool"> block in Workshop 1 for a new tool.
   Icebreakers are <article class="ice"> blocks in the "Icebreakers" section; copy one to add another.
   Keep this file in the same folder as the workshop HTML files (including excuse-bingo.html and ai-or-faculty.html).
 -->
@@ -168,7 +168,7 @@ html{scroll-behavior:smooth}
   <div class="wrap">
     <p class="eyebrow">Faculty professional development · Fall 2026</p>
     <h1>AI Teaching Workshop Series</h1>
-    <p class="lede">Four hands-on sessions on using AI to create course materials for any discipline. Each workshop has a self-paced tutorial you can follow during the session or on your own afterward.</p>
+    <p class="lede">Four hands-on sessions on using AI to create course materials for any discipline. Each workshop has self-paced materials you can follow during the session or on your own afterward.</p>
 
     <dl class="details-bar">
       <div><dt>Time:</dt><dd>11:45 a.m. – 1:15 p.m.</dd></div>
@@ -307,19 +307,23 @@ html{scroll-behavior:smooth}
     </div>
   </article>
 
-  <article class="ws w4" id="w4" data-date="2026-12-17" data-ready="false">
+  <article class="ws w4" id="w4" data-date="2026-12-17" data-ready="true">
     <div class="date" aria-hidden="true"><span class="m">Dec</span><span class="dd">17</span><span class="wd">Thursday</span></div>
     <div>
-      <div class="ws-top"><span class="num">Workshop 4</span><span class="pill dev">In development</span></div>
+      <div class="ws-top"><span class="num">Workshop 4</span><span class="pill ready">Materials available</span></div>
       <h3>Gamification</h3>
-      <p><strong>Thursday, December 17, 2026.</strong> Use AI to design review games, challenges, and game-style activities that keep students practicing and engaged.</p>
+      <p><strong>Thursday, December 17, 2026.</strong> Use AI to build review games, challenges, and game-style activities that keep students practicing and engaged. This session is a live walkthrough: you will leave with a playable game for one of your own topics.</p>
       <h4>In this session</h4>
-      <ul class="placeholder"><li>Session topics coming soon</li></ul>
-      <span class="btn soon" role="note">Tutorial coming soon</span>
-      <div class="new-tool">
-        <p class="new-tool-head"><span class="pill new"><span aria-hidden="true">&#10022;</span> New</span> <strong>Game Prompt Studio</strong></p>
-        <p>Pick a course and topic, choose from 24 game types, and set the players, play time, look, and accessibility needs. The studio writes a detailed prompt that has Claude, ChatGPT, or Gemini build a playable, single-file learning game you can run in class or post for students.</p>
-        <a class="btn ghost" href="game-prompt-studio.html" target="_blank" rel="noopener">Open the Game Prompt Studio <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>
+      <ul>
+        <li>Choosing a game type that fits your learning objective</li>
+        <li>Writing the prompt in the Game Prompt Studio, from your own course and topic</li>
+        <li>Having Claude, ChatGPT, or Gemini build a playable, single-file game</li>
+        <li>Checking the game for accuracy and accessibility, and asking for fixes</li>
+        <li>Sharing the game with students in class, on the web, or in your LMS</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn" href="game-prompt-studio.html" target="_blank" rel="noopener">Open the Game Prompt Studio <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>
+        <a class="btn ghost" href="game-prompt-studio.html#after" target="_blank" rel="noopener">After you build it: check, fix, share <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </article>
@@ -327,7 +331,7 @@ html{scroll-behavior:smooth}
   <h2>About the series</h2>
   <div class="about">
     <div><h3>Who it's for</h3><p>Faculty and staff in every discipline. No prior experience with AI tools is needed.</p></div>
-    <div><h3>Self-paced materials</h3><p>Each tutorial works on its own, so you can catch up on a session you missed or review later.</p></div>
+    <div><h3>Self-paced materials</h3><p>Each set of materials works on its own, so you can catch up on a session you missed or review later.</p></div>
     <div><h3>Use AI responsibly</h3><p>Follow your institution's AI policy, and never upload student records or other private information to AI tools.</p></div>
   </div>
 </main>
