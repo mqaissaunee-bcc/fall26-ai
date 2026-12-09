@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put a Single-File HTML Page Online with Vercel Drop</title>
+<meta name="description" content="A short tutorial for faculty: host a single-file HTML game or tool on Vercel by dragging it into the browser, then share the link or embed it in your LMS.">
+<style>
+:root{
+  --paper:#F6F7FB; --surface:#FFFFFF; --sunk:#ECEEF6;
+  --ink:#1A2032; --ink-soft:#4A5268; --line:#D5D9E6;
+  --accent:#4536C9; --accent-soft:#E8E5FB; --accent-ink:#FFFFFF;
+  --step:#7A3E9D; --step-soft:#F1E6F8;
+  --ok:#1D6B34; --ok-soft:#E1F3E6;
+  --warn:#8A5A00; --warn-soft:#FFF3D6;
+  --code-bg:#1A2032; --code-ink:#E7EAF3;
+  --focus:#1F6FEB;
+  --font-head:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --font-body:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --r-sm:6px; --r-md:14px;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12151F; --surface:#1A1F2D; --sunk:#222839;
+    --ink:#E7EAF3; --ink-soft:#AEB5C8; --line:#343B50;
+    --accent:#A99DFF; --accent-soft:#2B2654; --accent-ink:#12151F;
+    --step:#D2A6EE; --step-soft:#2E1F3A;
+    --ok:#7DD89A; --ok-soft:#173222;
+    --warn:#F2C45A; --warn-soft:#3A2E12;
+    --code-bg:#0C0F17; --code-ink:#E7EAF3;
+    --focus:#7FB2FF;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:clamp(1rem,.96rem + .2vw,1.1rem);line-height:1.6}
+a{color:var(--accent);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:var(--s2) var(--s4);z-index:10}
+.skip-link:focus{left:var(--s4);top:var(--s4)}
+.wrap{max-width:860px;margin:0 auto;padding:0 var(--s4)}
+.newtab{font-family:var(--font-ui);font-size:.8rem;color:var(--ink-soft)}
+
+header.hero{padding:var(--s7) 0 var(--s5)}
+.eyebrow{font-family:var(--font-ui);font-size:.8rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 var(--s3)}
+h1{font-family:var(--font-head);font-size:clamp(1.9rem,1.3rem + 2.8vw,3.1rem);line-height:1.08;letter-spacing:-.02em;margin:0 0 var(--s4)}
+.lede{font-size:1.15rem;color:var(--ink-soft);max-width:62ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin:var(--s5) 0 0;padding:var(--s3) var(--s4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);font-family:var(--font-ui);font-size:.9rem}
+.facts div{display:flex;gap:var(--s2);align-items:baseline}
+.facts dt{font-weight:650}
+.facts dd{margin:0}
+
+.flow{list-style:none;margin:var(--s5) 0 0;padding:0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:var(--s2);align-items:stretch;font-family:var(--font-ui);font-size:.9rem}
+.flow li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
+.flow li.arrow{background:none;border:none;padding:0;display:grid;place-items:center;color:var(--ink-soft);font-size:1.3rem}
+.flow strong{display:block;font-family:var(--font-head)}
+.flow span{color:var(--ink-soft)}
+@media (max-width:620px){.flow{grid-template-columns:1fr}.flow li.arrow{transform:rotate(90deg);height:1.4rem}}
+
+main{padding-bottom:var(--s7)}
+h2{font-family:var(--font-head);font-size:clamp(1.4rem,1.2rem + .8vw,1.8rem);margin:var(--s7) 0 var(--s4)}
+h3{font-family:var(--font-head);font-size:1.2rem;line-height:1.25;margin:0 0 var(--s2)}
+p{margin:0 0 var(--s3);max-width:68ch}
+ul,ol{margin:0 0 var(--s3);padding-left:1.3rem}
+li{margin-bottom:var(--s1)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+
+.note{background:var(--warn-soft);border-left:5px solid var(--warn);border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin:var(--s4) 0}
+.note p{margin:0}
+.note strong{color:var(--warn)}
+.tip{background:var(--ok-soft);border-left:5px solid var(--ok);border-radius:var(--r-sm);padding:var(--s3) var(--s4);margin:var(--s3) 0}
+.tip p{margin:0}
+.tip strong{color:var(--ok)}
+
+.progress-wrap{position:sticky;top:0;z-index:5;background:var(--paper);padding:var(--s3) 0;border-bottom:1px solid var(--line);font-family:var(--font-ui);font-size:.9rem}
+.progress-row{display:flex;align-items:center;gap:var(--s3)}
+progress{flex:1;height:10px;accent-color:var(--accent)}
+.progress-wrap button{flex:none}
+
+.step{display:grid;grid-template-columns:auto 1fr;gap:var(--s4);background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--step);border-radius:var(--r-md);padding:var(--s5);margin-bottom:var(--s4);scroll-margin-top:4.5rem}
+.step.done{border-left-color:var(--ok)}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-head);font-weight:750;font-size:1.2rem;background:var(--step-soft);color:var(--step)}
+.step.done .num{background:var(--ok-soft);color:var(--ok)}
+.step ol,.step ul{font-size:.98rem}
+.done-row{margin-top:var(--s3);font-family:var(--font-ui);font-size:.95rem}
+.done-row label{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;cursor:pointer;padding-right:var(--s3)}
+.done-row input{width:22px;height:22px;accent-color:var(--ok)}
+@media (max-width:600px){.step{grid-template-columns:1fr;gap:var(--s3);padding:var(--s4)}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;min-width:44px;padding:0 var(--s4);border-radius:var(--r-sm);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-family:var(--font-ui);font-size:.95rem;font-weight:650;text-decoration:none;cursor:pointer}
+.btn .newtab{color:inherit;font-weight:400}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}
+
+.tool{background:var(--sunk);border-radius:var(--r-sm);padding:var(--s4);margin-top:var(--s3)}
+.tool label{display:block;font-family:var(--font-ui);font-size:.9rem;font-weight:650;margin-bottom:var(--s1)}
+.tool input[type="text"],.tool input[type="url"]{width:100%;min-height:44px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-family:var(--font-ui);font-size:1rem;margin-bottom:var(--s3)}
+.tool .hint{font-family:var(--font-ui);font-size:.85rem;color:var(--ink-soft);margin:calc(var(--s2) * -1) 0 var(--s3)}
+.out{background:var(--code-bg);color:var(--code-ink);border-radius:var(--r-sm);padding:var(--s3);font-family:var(--font-mono);font-size:.85rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;margin:0 0 var(--s2);min-height:3rem}
+.out-label{font-family:var(--font-ui);font-size:.85rem;font-weight:650;margin:var(--s3) 0 var(--s1)}
+.status{font-family:var(--font-ui);font-size:.9rem;color:var(--ok);min-height:1.4em;margin:0}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:var(--s2)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:var(--s2) var(--s4);font-family:var(--font-ui);font-weight:650}
+details>div{padding:0 var(--s4) var(--s3)}
+details p:last-child{margin-bottom:0}
+
+.cards{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.cards div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4)}
+.cards h3{font-family:var(--font-ui);font-size:1rem}
+.cards p{margin:0;font-size:.95rem}
+
+footer{border-top:1px solid var(--line);padding:var(--s5) 0;font-family:var(--font-ui);font-size:.85rem;color:var(--ink-soft)}
+footer p{max-width:none}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{.progress-wrap,.done-row,.btn-row,.tool{display:none}.step{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">AI Teaching Workshop Series · Hosting</p>
+    <h1>Put a single-file HTML page online with Vercel Drop</h1>
+    <p class="lede">You built a game or a tool as one <code>.html</code> file. This page shows how to give it a web address your students can open, by dragging it into your browser. No Git, no command line.</p>
+
+    <dl class="facts">
+      <div><dt>Time:</dt><dd>About 5 minutes</dd></div>
+      <div><dt>Cost:</dt><dd>Free</dd></div>
+      <div><dt>You need:</dt><dd>Your .html file and a web browser</dd></div>
+      <div><dt>Checked:</dt><dd>December 2026</dd></div>
+    </dl>
+
+    <ol class="flow" aria-label="How it works">
+      <li><strong>Your file</strong><span>One .html file in a folder</span></li>
+      <li class="arrow" aria-hidden="true">→</li>
+      <li><strong>vercel.com/drop</strong><span>Drag it onto the page</span></li>
+      <li class="arrow" aria-hidden="true">→</li>
+      <li><strong>A live address</strong><span>Ends in .vercel.app</span></li>
+    </ol>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <div class="note">
+    <p><strong>Before you start:</strong> anything you put on Vercel this way is public. Anyone with the address can open the page and read its code, including an answer key inside it. Never include student names, grades, or other private information.</p>
+  </div>
+
+  <h2 id="steps-h">The six steps</h2>
+
+  <div class="progress-wrap">
+    <div class="progress-row">
+      <span id="progressText" aria-live="polite">0 of 6 steps done</span>
+      <progress id="progressBar" max="6" value="0" aria-label="Steps completed"></progress>
+      <button type="button" class="btn ghost" id="resetBtn">Start over</button>
+    </div>
+  </div>
+
+  <article class="step" id="step1" data-step="1">
+    <div class="num" aria-hidden="true">1</div>
+    <div>
+      <h3>Put your file in its own folder and name it index.html</h3>
+      <ol>
+        <li>Make a new folder with a short name, such as <code>ohms-law-game</code>.</li>
+        <li>Move your <code>.html</code> file into it.</li>
+        <li>Rename the file to <code>index.html</code>, all lowercase.</li>
+      </ol>
+      <p>A file named <code>index.html</code> becomes the page people see when they open your address. If your game uses your own audio clips or other files, put them in the same folder.</p>
+      <div class="tip"><p><strong>Shortcut:</strong> you can also drop the single file without renaming it. Vercel then asks which page should be the homepage. The folder is worth the extra minute because it makes updating easier in step 6.</p></div>
+      <p class="done-row"><label><input type="checkbox" data-done="1"> Step 1 done</label></p>
+    </div>
+  </article>
+
+  <article class="step" id="step2" data-step="2">
+    <div class="num" aria-hidden="true">2</div>
+    <div>
+      <h3>Create a free Vercel account</h3>
+      <ol>
+        <li>Go to Vercel and sign up.</li>
+        <li>If it asks you to pick a plan, choose the free <strong>Hobby</strong> plan.</li>
+      </ol>
+      <div class="btn-row">
+        <a class="btn ghost" href="https://vercel.com/signup" target="_blank" rel="noopener">Open Vercel sign-up <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>
+      </div>
+      <p>You can skip this step and drop a file with no account, but then the site is temporary: the page shows a countdown, and the site disappears unless you claim it with a free account before the countdown ends. Signing up first avoids the rush.</p>
+      <p class="done-row"><label><input type="checkbox" data-done="2"> Step 2 done</label></p>
+    </div>
+  </article>
+
+  <article class="step" id="step3" data-step="3">
+    <div class="num" aria-hidden="true">3</div>
+    <div>
+      <h3>Drop the folder on Vercel</h3>
+      <ol>
+        <li>Open <strong>vercel.com/drop</strong>.</li>
+        <li>Drag your folder onto the page. You can also drag a single file or a <code>.zip</code>, or use the buttons to choose a file or folder.</li>
+        <li>Choose your team. A new account has just one.</li>
+        <li>Type a project name. Use lowercase letters, numbers, and hyphens, such as <code>ohms-law-game</code>. The name becomes part of your web address.</li>
+        <li>Select <strong>Deploy</strong>.</li>
+      </ol>
+      <div class="btn-row">
+        <a class="btn" href="https://vercel.com/drop" target="_blank" rel="noopener">Open Vercel Drop <span class="newtab">(opens in new tab)</span> <span aria-hidden="true">↗</span></a>
+      </div>
+      <p>In a few seconds Vercel shows your live address. It ends in <code>.vercel.app</code>.</p>
+      <p class="done-row"><label><input type="checkbox" data-done="3"> Step 3 done</label></p>
+    </div>
+  </article>
+
+  <article class="step" id="step4" data-step="4">
+    <div class="num" aria-hidden="true">4</div>
+    <div>
+      <h3>Test the address the way a student would</h3>
+      <ol>
+        <li>Copy the address Vercel gives you.</li>
+        <li>Open it in a private or incognito window, where you are not signed in to Vercel.</li>
+        <li>Open it on your phone too.</li>
+        <li>Play through the whole page once.</li>
+      </ol>
+      <div class="note"><p><strong>Share the short address.</strong> Your project has one main address, usually your project name followed by <code>.vercel.app</code>. Vercel also creates longer addresses for each upload, with extra letters and numbers in them. On the free plan those longer ones can ask visitors to sign in to Vercel. If your private window shows a Vercel sign-in page, you copied a long one: open the project in your Vercel dashboard and copy the address listed under Domains in its settings.</p></div>
+      <p class="done-row"><label><input type="checkbox" data-done="4"> Step 4 done</label></p>
+    </div>
+  </article>
+
+  <article class="step" id="step5" data-step="5">
+    <div class="num" aria-hidden="true">5</div>
+    <div>
+      <h3>Give it to your students</h3>
+      <p><strong>Easiest:</strong> post the address as a link in an announcement, a module, or an assignment. It works in every learning management system.</p>
+      <p><strong>Embedded in a course page:</strong> paste embed code into your LMS page editor's HTML view. Build the code here.</p>
+
+      <div class="tool">
+        <label for="siteUrl">Your Vercel address</label>
+        <input type="url" id="siteUrl" placeholder="https://ohms-law-game.vercel.app" autocomplete="off" inputmode="url">
+        <label for="siteTitle">A short title for the page</label>
+        <input type="text" id="siteTitle" placeholder="Ohm's Law Review Game" autocomplete="off">
+        <p class="hint">Screen readers announce the title, so describe what the page is.</p>
+
+        <p class="out-label" id="linkLabel">Link to post</p>
+        <pre class="out" id="linkOut" aria-labelledby="linkLabel" tabindex="0">Type your address above.</pre>
+        <p class="out-label" id="embedLabel">Embed code</p>
+        <pre class="out" id="embedOut" aria-labelledby="embedLabel" tabindex="0">Type your address above.</pre>
+        <div class="btn-row">
+          <button type="button" class="btn" id="copyLink">Copy link</button>
+          <button type="button" class="btn ghost" id="copyEmbed">Copy embed code</button>
+        </div>
+        <p class="status" id="copyStatus" role="status" aria-live="polite"></p>
+      </div>
+      <p>After you embed it, check the page in your LMS's student view. If the game does not appear there, use the link instead.</p>
+      <p class="done-row"><label><input type="checkbox" data-done="5"> Step 5 done</label></p>
+    </div>
+  </article>
+
+  <article class="step" id="step6" data-step="6">
+    <div class="num" aria-hidden="true">6</div>
+    <div>
+      <h3>Update it later without changing the address</h3>
+      <ol>
+        <li>Replace <code>index.html</code> in your folder with the new version. Keep the same file name.</li>
+        <li>Sign in to Vercel and open your project from the dashboard.</li>
+        <li>Drag the folder onto the project page.</li>
+      </ol>
+      <p>Vercel publishes the new version at the same address, so the links you already gave students keep working.</p>
+      <div class="tip"><p><strong>If that does not work for you:</strong> drop the folder on vercel.com/drop again. That always creates a new project with a new address, so update the link in your course afterward.</p></div>
+      <p class="done-row"><label><input type="checkbox" data-done="6"> Step 6 done</label></p>
+    </div>
+  </article>
+
+  <h2>If something goes wrong</h2>
+
+  <details>
+    <summary>The address shows "404" or "not found"</summary>
+    <div><p>Vercel could not find a homepage. Rename your file to <code>index.html</code>, make sure it sits directly inside the folder you drop and not in a folder inside that folder, and drop it again. If you dropped a file with another name, pick it from the <strong>Root (/)</strong> menu when Vercel asks which page people should see first.</p></div>
+  </details>
+  <details>
+    <summary>Students see a Vercel sign-in page</summary>
+    <div><p>They have one of the longer addresses Vercel makes for each upload. Share the project's main address instead. You will find it under Domains in the project's settings. See the note in step 4.</p></div>
+  </details>
+  <details>
+    <summary>The site was there yesterday and is gone today</summary>
+    <div><p>It was dropped without an account and never claimed, so it expired. Sign in and drop the folder again. Sites in your account stay up.</p></div>
+  </details>
+  <details>
+    <summary>The page loads but sounds or images are missing</summary>
+    <div><p>The page is looking for files that were not uploaded. Put every file the page needs in the same folder as <code>index.html</code> and drop the whole folder. File names must match exactly, including capital letters.</p></div>
+  </details>
+  <details>
+    <summary>The game is blank inside my LMS page</summary>
+    <div><p>Some LMS page editors remove or restrict embedded content. Post the address as a link that opens in a new tab. That works everywhere.</p></div>
+  </details>
+  <details>
+    <summary>I want to change the address or take the site down</summary>
+    <div><p>Open the project in your Vercel dashboard and go to <strong>Settings</strong>. Under <strong>General</strong> you can change the project name or delete the project. Renaming can break the old address, so update any links you have already shared.</p></div>
+  </details>
+
+  <h2>Good to know</h2>
+  <div class="cards">
+    <div><h3>The free plan has a rule</h3><p>Vercel's free Hobby plan is for personal, non-commercial use. If you are not sure that your use fits, ask Vercel support or your college before you rely on it for a course.</p></div>
+    <div><h3>Size limits are generous</h3><p>Without an account, each file can be up to 100 MB and the whole drop up to 1 GB. A single-file game is a tiny fraction of that.</p></div>
+    <div><h3>Other hosts work too</h3><p>GitHub Pages and Netlify host the same files for free. If you already use one of them, there is no need to switch.</p></div>
+  </div>
+
+  <h2>Official pages</h2>
+  <p>Vercel changes its screens and rules often. If a step here does not match what you see, these pages have the current details.</p>
+  <ul>
+    <li><a href="https://vercel.com/docs/drop" target="_blank" rel="noopener">Deploying with Vercel Drop</a> <span class="newtab">(opens in new tab)</span></li>
+    <li><a href="https://vercel.com/docs/plans/hobby" target="_blank" rel="noopener">Vercel Hobby plan</a> <span class="newtab">(opens in new tab)</span></li>
+    <li><a href="https://vercel.com/docs/deployment-protection" target="_blank" rel="noopener">Deployment Protection, which controls who can open each address</a> <span class="newtab">(opens in new tab)</span></li>
+  </ul>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built for the AI Teaching Workshop Series · Fall 2026. Steps checked against Vercel's documentation in December 2026. Vercel is a trademark of Vercel Inc.; this page is not affiliated with Vercel.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "vercel-drop-tutorial-v1";
+  var TOTAL = 6;
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-done]"));
+  var bar = document.getElementById("progressBar");
+  var text = document.getElementById("progressText");
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function save(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  function render() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      var step = document.getElementById("step" + b.getAttribute("data-done"));
+      step.classList.toggle("done", b.checked);
+      if (b.checked) n += 1;
+    });
+    bar.value = n;
+    text.textContent = n === TOTAL ? "All 6 steps done. Your page is online." : n + " of " + TOTAL + " steps done";
+  }
+
+  var state = load();
+  boxes.forEach(function (b) {
+    b.checked = !!state[b.getAttribute("data-done")];
+    b.addEventListener("change", function () {
+      state[b.getAttribute("data-done")] = b.checked;
+      save(state);
+      render();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state = {};
+    save(state);
+    boxes.forEach(function (b) { b.checked = false; });
+    render();
+    document.getElementById("step1").scrollIntoView();
+  });
+  render();
+
+  /* Link and embed code builder */
+  var urlIn = document.getElementById("siteUrl");
+  var titleIn = document.getElementById("siteTitle");
+  var linkOut = document.getElementById("linkOut");
+  var embedOut = document.getElementById("embedOut");
+  var status = document.getElementById("copyStatus");
+  var ready = false;
+
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function cleanUrl(raw) {
+    var v = raw.trim();
+    if (!v) return "";
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+    try {
+      var u = new URL(v);
+      if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+      if (u.hostname.indexOf(".") === -1) return "";
+      return u.href;
+    } catch (e) { return ""; }
+  }
+  function build() {
+    var url = cleanUrl(urlIn.value);
+    var title = titleIn.value.trim() || "Interactive activity";
+    status.textContent = "";
+    if (!url) {
+      ready = false;
+      var msg = urlIn.value.trim() ? "That does not look like a web address yet. It should look like https://your-project.vercel.app" : "Type your address above.";
+      linkOut.textContent = msg;
+      embedOut.textContent = msg;
+      return;
+    }
+    ready = true;
+    linkOut.textContent = '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(title) + " (opens in a new tab)</a>";
+    embedOut.textContent = '<iframe src="' + esc(url) + '" title="' + esc(title) + '" width="100%" height="720" style="border:1px solid #ccc;" allowfullscreen></iframe>\n<p><a href="' + esc(url) + '" target="_blank" rel="noopener">Open ' + esc(title) + " in a new tab</a></p>";
+  }
+  function copy(el, what) {
+    if (!ready) { status.textContent = "Type your Vercel address first."; urlIn.focus(); return; }
+    var txt = el.textContent;
+    function ok() { status.textContent = what + " copied."; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (e) { done = false; }
+      document.body.removeChild(ta);
+      status.textContent = done ? what + " copied." : "Select the text in the box and copy it with Ctrl+C or Cmd+C.";
+    }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(ok, fallback); }
+    else { fallback(); }
+  }
+  urlIn.addEventListener("input", build);
+  titleIn.addEventListener("input", build);
+  document.getElementById("copyLink").addEventListener("click", function () { copy(linkOut, "Link"); });
+  document.getElementById("copyEmbed").addEventListener("click", function () { copy(embedOut, "Embed code"); });
+})();
+</script>
+</body>
+</html>
