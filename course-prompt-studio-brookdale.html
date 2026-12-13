@@ -11,7 +11,7 @@
   --navy:#1f4f82; --navy-deep:#183857; --green:#00a86b; --green-ink:#00754b;
   --ink:#172033; --muted:#5b6578; --paper:#f3f5f9; --surface:#ffffff; --raised:#f8fafc;
   --line:#d8dee8; --line-strong:#b6c0d0; --tint:#e8effb; --focus:#f2a900;
-  --p-sme:#0047AB; --p-id:#00805a; --p-apa:#7b3fa0; --p-gfx:#c2185b; --p-web:#00838f; --p-edit:#b45f06; --p-assess:#827717; --p-novice:#6d4c41; --p-ada:#4527a0; --p-industry:#37474f; --p-safety:#c62828; --p-oer:#00695c;
+  --p-sme:#0047AB; --p-id:#00805a; --p-apa:#7b3fa0; --p-gfx:#c2185b; --p-web:#007480; --p-edit:#a35500; --p-assess:#827717; --p-novice:#6d4c41; --p-ada:#4527a0; --p-industry:#37474f; --p-safety:#c62828; --p-oer:#00695c;
   --warn:#9a5200; --warn-bg:#fff4df; --bad:#b3261e; --ok:#00754b;
   --serif:Georgia,"Times New Roman",serif;
   --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
@@ -38,6 +38,7 @@
   --warn:#f0b35a; --warn-bg:#2c2312; --bad:#ff8a80; --ok:#4fdba5;
 }
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--head-h) + 12px)}
+a{color:var(--navy)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
@@ -283,7 +284,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:none;bo
 .fmap .t{display:block;color:var(--muted);font-size:.74rem;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mock{margin-top:16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);font-size:.78rem}
 .mock-head{padding:10px 12px;color:#fff;display:flex;gap:8px;align-items:center}
-.mock-head b{background:var(--mock-accent);padding:2px 7px;border-radius:4px;font-family:var(--serif)}
+.mock-head b{background:var(--mock-accent);color:var(--mock-accent-ink,#fff);padding:2px 7px;border-radius:4px;font-family:var(--serif)}
 .mock-hero{padding:14px;color:#fff;text-align:center;font-family:var(--serif)}
 .mock-body{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
 .mock-card{border:1px solid var(--line);border-left:3px solid var(--mock-accent);border-radius:6px;padding:8px;min-height:44px;background:var(--raised)}
@@ -326,11 +327,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:none;bo
 .pblock{border-left:3px solid var(--pc,var(--line-strong));background:var(--raised);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:10px}
 .pblock header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .pblock h4{font:700 .82rem var(--sans);margin-right:auto}
-.ptag{font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:9px;color:var(--pc);border:1px solid var(--pc)}
+.ptag{font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:9px;color:var(--pc,var(--muted));border:1px solid var(--pc,var(--muted))}
 .pblock pre{margin:0;font:.74rem/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--ink)}
 .pblock .more{color:var(--muted);font-style:italic}
 .pv-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .fab{display:none}
+:root[data-theme="dark"] .fab{color:#0b1530}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fab{color:#0b1530}}
+.pv-body:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .scrim{display:none}
 
 /* ── Dialog & toast ─────────────────────────────────────── */
@@ -352,7 +356,7 @@ dialog::backdrop{background:rgba(10,20,40,.5)}
   .preview{position:fixed;top:0;right:0;bottom:0;height:100%;width:min(480px,94vw);z-index:90;transform:translateX(105%);transition:transform .25s;box-shadow:-8px 0 30px rgba(0,0,0,.25);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
   .preview.open{transform:none}
   .scrim.open{display:block;position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:80}
-  .fab{display:inline-flex;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--green);color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;gap:8px;align-items:center}
+  .fab{display:inline-flex;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--green-ink);color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;gap:8px;align-items:center}
   .pv-close{display:inline-flex!important}
 }
 .pv-close{display:none!important}
@@ -1096,7 +1100,7 @@ details.psub[open] > summary::before{transform:rotate(90deg)}
       <div class="pv-type"><label class="hint" for="pvType">Building</label><select id="pvType" data-bind="out.type" data-rerender="outTypes"></select></div>
       <div class="pv-meta" id="pvMeta"></div>
     </div>
-    <div class="pv-body" id="pvBody" aria-live="off"></div>
+    <div class="pv-body" id="pvBody" aria-live="off" tabindex="0" role="region" aria-label="Generated prompt"></div>
     <div class="pv-foot">
       <button class="btn primary" data-act="copy">Copy prompt</button>
       <button class="btn" data-act="dlPrompt" data-ext="md">Download</button>
@@ -3208,6 +3212,9 @@ function renderMock(){
   const pc = valid(D.primary), ac = valid(D.accent);
   const n = Math.min(S.lessons.length || 3, 6);
   const m = $('#mock'); m.style.setProperty('--mock-accent', ac);
+  /* Label text on the accent colour: dark or white, whichever has more contrast. */
+  const lum = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  m.style.setProperty('--mock-accent-ink', (lum(ac) + 0.05) / 0.05 > 1.05 / (lum(ac) + 0.05) ? '#0b1530' : '#fff');
   m.innerHTML = `${sec.header ? `<div class="mock-head" style="background:${pc}"><b>${esc(c.code.split(/[-\s]/).slice(0,2).join(' ') || 'CODE')}</b><span>${esc(c.title || 'Course title')}</span></div>` : ''}
     ${sec.hero ? `<div class="mock-hero" style="background:linear-gradient(135deg,${pc},#0e1a2e)">${esc(c.title || 'Course title')}</div>` : ''}
     ${sec.lessons ? `<div class="mock-body">${Array.from({length:n}, (_, i) => { const l = S.lessons[i]; const d = l && domainOf(l);
@@ -3522,7 +3529,7 @@ function renderPreview(){
     const col = ps.length === 1 ? `var(--p-${ps[0]})` : 'var(--line-strong)';
     let body = b.body.trim(); let more = '';
     if (body.length > 2200){ more = `<span class="more">\n… ${(body.length - 2200).toLocaleString()} more characters in the copied prompt</span>`; body = body.slice(0, 2200); }
-    const tags = ps.length ? ps.map(x => `<span class="ptag" style="--pc:var(--p-${x})">${persona(x).short}</span>`).join('') : '<span class="ptag">Team</span>';
+    const tags = ps.length ? ps.map(x => `<span class="ptag" style="--pc:var(--p-${x})">${persona(x).short}</span>`).join('') : '<span class="ptag" style="--pc:var(--muted)">Team</span>';
     return `<article class="pblock" style="--pc:${col}"><header><h4>${esc(b.h)}</h4>${tags}</header><pre>${esc(body)}${more}</pre></article>`;
   }).join('');
   if ($('.step[data-step="8"]') && !$('.step[data-step="8"]').hidden) renderReadiness();
