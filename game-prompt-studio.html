@@ -876,7 +876,7 @@
       <div class="subtitle">Compose a detailed prompt that has an AI assistant build a playable, single-file learning game for any course, from transfer classes to workforce training.</div>
     </div>
     <div class="masthead-actions">
-      <span class="pill">v1.5</span>
+      <span class="pill">v1.6</span>
       <button class="pill" id="themeBtn" type="button">Dark mode</button>
       <span class="pill accent">For educators</span>
     </div>
@@ -892,6 +892,7 @@
       <label class="visually-hidden" for="exampleSelect">Load an example setup</label>
       <select class="example-select" id="exampleSelect"><option value="">Load an example…</option></select>
       <button class="preset-btn example-undo" id="exampleUndo" type="button" hidden>Undo example</button>
+      <button class="preset-btn start-over" id="startOverBtn" type="button">Start over</button>
       <span class="preset-break" aria-hidden="true"></span>
       <span class="preset-label">Quick start →</span>
       <button class="preset-btn" data-preset="warmup">Lecture Warm-Up</button>
@@ -1554,15 +1555,17 @@
           <p>Play once answering everything correctly and once answering everything wrong. Restart in the middle, and try it on your phone. You are looking for anything that gets stuck, overlaps, or cannot be reached. If the game has audio, turn it on and listen on the speakers or headphones your students will use; sound starts only after the first click or tap.</p>
 
           <p class="bring-step">2. Check every answer yourself</p>
-          <p>The AI can write a confident wrong answer or mark a right answer wrong. You are the subject expert, so read each question, answer, and explanation before students see them. The notes the AI adds after the game (the SME review and fact-check log, if those personas were on) tell you where to look first.</p>
+          <p>The AI can write a confident wrong answer or mark a right answer wrong. You are the subject expert, so play every challenge and read each answer and explanation before students see them. The notes the AI adds after the game (the SME review and fact-check log, if those personas were on) tell you where to look first.</p>
 
           <p class="bring-step">3. Ask for fixes in the same chat <span>(copy one, fill in the brackets)</span></p>
           <div>
-          <div class="followup"><span>Question [number] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.</span><button type="button" class="mini-btn" data-copy="Question [number] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.">Copy</button></div>
+          <div class="followup"><span>[Describe the challenge] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.</span><button type="button" class="mini-btn" data-copy="[Describe the challenge] has a wrong answer. The correct answer is [answer] because [reason]. Fix it and return the complete file.">Copy</button></div>
           <div class="followup"><span>When I [what you did], [what went wrong]. Find the cause, fix it, and return the complete file.</span><button type="button" class="mini-btn" data-copy="When I [what you did], [what went wrong]. Find the cause, fix it, and return the complete file.">Copy</button></div>
-          <div class="followup"><span>Add 10 more questions on [topic] at the same difficulty, with explanations, in the same format as the existing question bank.</span><button type="button" class="mini-btn" data-copy="Add 10 more questions on [topic] at the same difficulty, with explanations, in the same format as the existing question bank.">Copy</button></div>
-          <div class="followup"><span>Make the text larger and the buttons easier to tap on a phone. Do not change the questions.</span><button type="button" class="mini-btn" data-copy="Make the text larger and the buttons easier to tap on a phone. Do not change the questions.">Copy</button></div>
-          <div class="followup"><span>Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it.</span><button type="button" class="mini-btn" data-copy="Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it.">Copy</button></div>
+          <div class="followup"><span>Add 10 more challenges on [topic] at the same difficulty, with explanations, in the same format as the existing content data block. Return the complete file.</span><button type="button" class="mini-btn" data-copy="Add 10 more challenges on [topic] at the same difficulty, with explanations, in the same format as the existing content data block. Return the complete file.">Copy</button></div>
+          <div class="followup"><span>This feels like a quiz. Keep all of the content, but replace every multiple-choice question with direct manipulation that suits it: dragging items into place, drawing connections, building an answer from parts, adjusting a slider and watching the result, or clicking the right spot in a diagram or document. At most one challenge in five may stay multiple choice. Keep every interaction usable from the keyboard and return the complete file.</span><button type="button" class="mini-btn" data-copy="This feels like a quiz. Keep all of the content, but replace every multiple-choice question with direct manipulation that suits it: dragging items into place, drawing connections, building an answer from parts, adjusting a slider and watching the result, or clicking the right spot in a diagram or document. At most one challenge in five may stay multiple choice. Keep every interaction usable from the keyboard and return the complete file.">Copy</button></div>
+          <div class="followup"><span>In the action mode, [what felt unfair or broke, and on which device]. Fix it without removing the turn-based mode, keep labels on moving objects to three words or fewer, and make sure knowing the content matters more than speed. Return the complete file.</span><button type="button" class="mini-btn" data-copy="In the action mode, [what felt unfair or broke, and on which device]. Fix it without removing the turn-based mode, keep labels on moving objects to three words or fewer, and make sure knowing the content matters more than speed. Return the complete file.">Copy</button></div>
+          <div class="followup"><span>Make the text larger and the controls easier to tap on a phone. Do not change the content. Return the complete file.</span><button type="button" class="mini-btn" data-copy="Make the text larger and the controls easier to tap on a phone. Do not change the content. Return the complete file.">Copy</button></div>
+          <div class="followup"><span>Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it and return the complete file.</span><button type="button" class="mini-btn" data-copy="Play through the game as a screen-reader user and as a keyboard-only user. List anything that fails, then fix it and return the complete file.">Copy</button></div>
           </div>
           <p>Always ask for the complete file back. A partial snippet is easy to paste into the wrong place.</p>
 
@@ -1605,7 +1608,7 @@
     <div class="preview-actions">
       <button class="btn primary" id="copyBtn">Copy</button>
       <button class="btn" id="downloadBtn">Download .txt</button>
-      <button class="btn" id="resetBtn">Reset</button>
+      <button class="btn" id="resetBtn">Start over</button>
     </div>
     <a class="open-model" id="openModel" href="https://claude.ai" target="_blank" rel="noopener">Copy the prompt, then open Claude<span class="sr-only"> (opens in new tab)</span><span aria-hidden="true">&nbsp;↗</span></a>
   </aside>
@@ -4942,11 +4945,14 @@ function wireInputs() {
     showToast('Downloaded');
   });
 
-  $('resetBtn').addEventListener('click', () => {
-    if (!confirm('Reset all fields?')) return;
+  const startOver = () => {
+    if (!confirm('Start over? This clears every setting on this page. Your saved courses are kept.')) return;
     clearSavedState();
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
     location.reload();
-  });
+  };
+  $('resetBtn').addEventListener('click', startOver);
+  $('startOverBtn').addEventListener('click', startOver);
 
   document.querySelectorAll('[data-copy]').forEach(btn => {
     btn.addEventListener('click', () => copyText(btn.dataset.copy, 'Copied. Paste it into the same chat.'));
@@ -4983,8 +4989,8 @@ function applyPreset(name) {
   const activity = {
     warmup: { gameType: 'speedround', time: '5 minutes', difficulty: 'Beginner — first exposure to the content', tone: 'Playful / engaging', when: WHEN['Warm-up'], toggles: { lowstakes: true, hints: false }, personasAdd: ['motivation'] },
     review: { gameType: 'trivia', time: '20–30 minutes', difficulty: 'Advanced — exam-level application', tone: 'High-energy / competitive', when: WHEN['Exam review'], toggles: { summary: true, shuffle: true }, personasAdd: ['assess', 'learnsci'] },
-    skills: { gameType: 'order', time: '10 minutes', difficulty: 'Intermediate — practice after instruction', tone: 'Professional / workplace-realistic', when: WHEN['Lab companion'], toggles: { application: true, hints: true }, personasAdd: ['industry', 'safety'] },
-    case: { gameType: 'branching', time: '15 minutes', difficulty: 'Intermediate — practice after instruction', tone: 'Professional / workplace-realistic', when: WHEN['Practice after a lesson'], toggles: { application: true, lowstakes: true }, personasAdd: ['story', 'industry'] }
+    skills: { interaction: 'hands', gameType: 'order', time: '10 minutes', difficulty: 'Intermediate — practice after instruction', tone: 'Professional / workplace-realistic', when: WHEN['Lab companion'], toggles: { application: true, hints: true }, personasAdd: ['industry', 'safety'] },
+    case: { interaction: 'turn', gameType: 'branching', time: '15 minutes', difficulty: 'Intermediate — practice after instruction', tone: 'Professional / workplace-realistic', when: WHEN['Practice after a lesson'], toggles: { application: true, lowstakes: true }, personasAdd: ['story', 'industry'] }
   };
   /* "Played on" presets change only the setup, so they combine with the activity presets above. */
   const output = {
