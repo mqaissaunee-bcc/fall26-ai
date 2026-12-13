@@ -876,7 +876,7 @@
       <div class="subtitle">Compose a detailed prompt that has an AI assistant build a playable, single-file learning game for any course, from transfer classes to workforce training.</div>
     </div>
     <div class="masthead-actions">
-      <span class="pill">v1.7</span>
+      <span class="pill">v1.8</span>
       <button class="pill" id="themeBtn" type="button">Dark mode</button>
       <span class="pill accent">For educators</span>
     </div>
@@ -3395,8 +3395,14 @@ const GAME_TYPES = [
 
   { id: 'catch', group: 'arcade', mode: 'action', name: 'Catch & Sort', purpose: 'Sort on the fly', desc: 'Items fall from the top; steer each one into the bin where it belongs.', use: 'Use for fast classification once the basics are taught: OSI layers, parts of speech, acids and bases, debit or credit, tissue types.', promptTraits: 'drop labeled items from the top of the screen at a gentle, slowly rising speed; the player steers each one into one of two to four labeled bins with arrow keys, drag, or taps on the bins; a wrong bin shows the right one and a reason, and that item returns later; keep each label short enough to read at a glance, and make it the thing to classify, not a hint at its bin' },
   { id: 'runner', group: 'arcade', mode: 'action', name: 'Lane Runner', purpose: 'Pick the right lane', desc: 'A character runs forward; steer into the lane or gate that shows the correct answer.', use: 'Use for quick single-step skills: arithmetic and algebra steps, vocabulary, true or false, symbol recognition, or next step in a procedure.', promptTraits: 'show a character moving forward through three lanes; a short prompt appears, then gates arrive showing possible answers and the player changes lanes with arrow keys, swipes, or taps; slow the run while a new prompt is shown; speed rises a little each level; a wrong gate costs a life and shows the correct answer' },
-  { id: 'blaster', group: 'arcade', mode: 'action', name: 'Defender', purpose: 'Stop the wrong ones', desc: 'Statements drift toward your base; stop the false or harmful ones and let the true ones through.', use: 'Use for telling right from wrong at a glance: myths and facts, safe and unsafe practice, valid and invalid syntax, threats and normal traffic.', promptTraits: 'send short statements or items drifting toward the player\'s base; the player aims and uses one control to stop the ones that are false, unsafe, or invalid and a second control to wave through the ones that are correct, losing points for a wrong call or for letting anything arrive undecided; each item shows the evidence to judge, not a label that names it as false; show a one-line reason for every item at the end of each wave; start slowly and add speed and look-alike items in later waves' },
-  { id: 'quicktap', group: 'arcade', mode: 'action', name: 'Quick Tap', purpose: 'Spot it and tap it', desc: 'Items pop up around the board; tap only the ones that match the rule on screen.', use: 'Use for recognition drills: prime numbers, irregular verbs, hazard symbols, renewable resources, or examples of a concept.', promptTraits: 'state one rule at the top of the board (for example "tap the renewable resources"); items pop up briefly in a grid and the player taps, or presses the matching key, for the ones that fit, and dismisses the ones that do not with a second control (a swipe, a right-click, or a second key); change the rule each round; missed and wrong taps are listed with reasons after the round; pop-up time starts generous and shortens gradually' }
+  { id: 'blaster', group: 'arcade', mode: 'action', name: 'Defender', purpose: 'Stop the wrong ones', desc: 'Items drift toward your base showing only the evidence; block the false or harmful ones and approve the sound ones before they land.', use: 'Use for telling right from wrong at a glance: myths and facts, safe and unsafe practice, valid and invalid syntax, threats and normal traffic.', promptTraits: 'send short statements or items drifting toward the player\'s base; the player aims and uses one control to stop the ones that are false, unsafe, or invalid and a second control to wave through the ones that are correct, losing points for a wrong call or for letting anything arrive undecided; each item shows the evidence to judge, not a label that names it as false; show a one-line reason for every item at the end of each wave; start slowly and add speed and look-alike items in later waves' },
+  { id: 'quicktap', group: 'arcade', mode: 'action', name: 'Quick Tap', purpose: 'Spot it and tap it', desc: 'Items pop up around the board; tap only the ones that match the rule on screen.', use: 'Use for recognition drills: prime numbers, irregular verbs, hazard symbols, renewable resources, or examples of a concept.', promptTraits: 'state one rule at the top of the board (for example "tap the renewable resources"); items pop up briefly in a grid and the player taps, or presses the matching key, for the ones that fit, and dismisses the ones that do not with a second control (a swipe, a right-click, or a second key); change the rule each round; missed and wrong taps are listed with reasons after the round; pop-up time starts generous and shortens gradually' },
+  { id: 'brickbreaker', group: 'arcade', mode: 'action', name: 'Brick Breaker', purpose: 'Break the right bricks', desc: 'Bounce a ball off a paddle to break only the bricks that fit the rule, and leave the rest standing.', use: 'Use for picking members of a set: elements in a group, valid IP addresses, primary sources, verbs in a tense, or safe practices.', promptTraits: 'draw a wall of bricks that each carry one item, a paddle the player moves, and a ball; a rule is shown at the top (for example "break the noble gases"); breaking a brick that fits scores, breaking one that does not costs a life and shows why; let the player steer the bounce by where the ball meets the paddle, so aim matters; the level ends when every fitting brick is gone, and the bricks left standing are listed with reasons; each level brings a new rule and a faster ball' },
+  { id: 'snake', group: 'arcade', mode: 'action', name: 'Chain Collector', purpose: 'Collect it in order', desc: 'Steer a growing chain around the board, picking up items in the correct sequence.', use: 'Use for anything with an order: steps of a procedure, phases of mitosis, the OSI layers, a timeline, or order of operations.', promptTraits: 'the player steers a chain (a snake, a train, a convoy) around a grid with the arrow keys or swipes; items from a sequence are scattered on the board along with decoys that do not belong; picking up the next correct item lengthens the chain and scores, while a wrong or out-of-order item costs a life and shows the correct next step; show the sequence built so far along the edge of the screen; later levels use longer sequences and a faster chain' },
+  { id: 'platformer', group: 'arcade', mode: 'action', name: 'Platform Climber', purpose: 'Jump to the right ledge', desc: 'Climb a tower by jumping onto the platform that carries the correct answer.', use: 'Use for one-step recall and application: vocabulary, formulas, grammar, drug classes, symbols, or the next step in a calculation.', promptTraits: 'the player climbs upward by moving left and right and jumping; each tier shows a short prompt during a brief pause, then offers three or four platforms that each carry a possible answer; landing on the correct one holds firm and scores, a wrong one crumbles, costs a life, and shows the right answer; a slowly rising floor supplies gentle time pressure and speeds up on later levels; jumping must take some timing so that position and movement matter' },
+  { id: 'rhythm', group: 'arcade', mode: 'action', name: 'Rhythm Lanes', purpose: 'Classify on the beat', desc: 'Items slide down toward a hit line; press the key for the category each one belongs to as it arrives.', use: 'Use for fast two- to four-way classification: debit or credit, fixed or variable, acid or base, noun or verb, layer or protocol family.', promptTraits: 'items travel down a single track toward a hit line at a steady beat; each category has its own key and its own labeled on-screen button, and the player presses the one for the item\'s category as it crosses the line; score both the category and the timing (perfect, good, late), and count a wrong category or no press as a miss; the beat is visual first, with an optional sound pulse; tempo rises each level, and a combo meter rewards unbroken runs' },
+  { id: 'bubble', group: 'arcade', mode: 'action', name: 'Bubble Match', purpose: 'Shoot it to its group', desc: 'Aim and fire each item at the cluster it belongs with; matched clusters pop.', use: 'Use for matching and grouping: ports to protocols, terms to definitions, organs to systems, authors to movements, or tools to tasks.', promptTraits: 'clusters at the top of the screen are each labeled with a category or a partner term; the player aims a launcher with the mouse, a finger, or the arrow keys and fires the current item at the cluster it belongs to; a correct hit grows the cluster until it pops for points, while a wrong hit sticks, pushes the ceiling down a row, and shows the right match; show the next item in a queue so the player can plan; the ceiling creeps down faster on later levels' },
+  { id: 'mazechase', group: 'arcade', mode: 'action', name: 'Maze Chase', purpose: 'Grab the right ones, dodge the rest', desc: 'Run a maze collecting only the items that fit the rule while chasers close in.', use: 'Use for recognition under mild pressure: hazard signs, examples of a concept, correct spellings, valid commands, or healthy ranges.', promptTraits: 'the player moves through a maze with the arrow keys, swipes, or an on-screen pad; items are scattered through the corridors and a rule at the top says which ones to collect; collecting a fitting item scores, collecting one that does not fit costs a life and shows why; two or three slow chasers patrol the maze and speed up on later levels; clearing every fitting item ends the level, and the items left behind are listed with reasons; change the rule each level' }
 ];
 
 /* ============================================================
@@ -4220,7 +4226,11 @@ function buildInteraction(t) {
     if (t && t.mode !== 'action') out.push(`Give ${t.name} a real-time form that keeps its core idea.`);
     out.push('The course content must be what the player acts on: everything caught, steered into, stopped, or built is a content decision, with right and wrong targets drawn from the content data. Knowing the content must matter more than reflexes.');
     out.push('Show evidence, never verdicts. The text on a moving object is the thing to be judged (the actual address, value, term, clause, or example), not a label that names the answer. Someone who has not learned the content must not be able to score by spotting words such as "fake", "valid", or "correct". Give each content item a separate short on-screen text for this, about 30 characters at most, and keep the fuller scenario for briefings and the review.');
-    out.push('Every answer is an action. Give the player a different control for each possible answer (for example one key to block and another to approve). Waiting for an object to leave the screen is never the correct answer: an object that leaves with no decision counts as a miss.');
+    if (t && ['brickbreaker', 'snake', 'mazechase'].includes(t.id)) {
+      out.push('In this game, leaving a wrong item alone is the correct call, so make avoiding it take skill: wrong items sit in the player\'s path or right beside correct ones, and a level can only be finished by collecting or breaking every correct item, never by waiting.');
+    } else {
+      out.push('Every answer is an action. Give the player a different control for each possible answer (for example one key to block and another to approve). Waiting for an object to leave the screen is never the correct answer: an object that leaves with no decision counts as a miss.');
+    }
     out.push('Aim and position must matter. A single click or tap on an object must not resolve it.');
     out.push('Pace it like an arcade game, not a slideshow. By the middle of the first level there are three to five live objects on screen and the player makes a decision every two to three seconds. An object crosses the playfield in about five seconds on the first level and about three on the last. Each level has at least ten decisions and is visibly faster and busier than the one before. After a short practice level the action never stalls. Put the speed, spacing, and object-count numbers in one commented tuning block at the top of the script so the instructor can adjust them, and offer a relaxed pace setting.');
     out.push('Hints and power-ups may reveal the answer for one object at most, never for everything on screen.');
@@ -5236,6 +5246,7 @@ const T_PLAY = 'Playful / engaging', T_FRIEND = 'Friendly / approachable', T_PRO
       T_ENERGY = 'High-energy / competitive', T_CALM = 'Calm / low-pressure', T_MYST = 'Mysterious / suspenseful';
 const BASE_PANEL = ['sme', 'id', 'game', 'gfx', 'web'];
 
+const ARCADE_GROUP = 'Arcade style: real-time action (advanced)';
 const EXAMPLE_GROUPS = ['Technology & cybersecurity', 'Science, math & engineering', 'Health', 'Business & hospitality', 'Humanities & social science', 'Trades & any course'];
 const EXAMPLES = [
   { id: 'phishing', group: 0, label: 'Phishing or legitimate? Whole room, projector',
@@ -5260,7 +5271,7 @@ const EXAMPLES = [
     personas: BASE_PANEL.concat('industry'),
     theme: 'A day on the help desk: tickets arrive from users who cannot open, edit, or run a file.',
     extra: 'Show a simulated terminal and the ls -l output before and after each command, so the player sees the permission bits change.' },
-  { id: 'osi', group: 0, label: 'OSI model: catch and sort (action, advanced)',
+  { id: 'osi', group: 0, label: 'Networking: OSI layers, catch and sort',
     topic: 'The OSI model: which layer does it belong to?', subject: 'Computer Science / Networking',
     objective: 'Classify common protocols, devices, and data units by OSI layer.',
     gameType: 'catch', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_ANY,
@@ -5279,7 +5290,7 @@ const EXAMPLES = [
     gameType: 'launcher', interaction: 'hands', players: P2, time: '15 minutes', difficulty: D_INT, setting: S_ANY,
     when: 'Practice after a lesson', tone: T_PLAY, style: ST_NOTE, toggles: { levels: true, hints: true, application: true }, personas: BASE_PANEL.concat('learnsci'),
     extra: 'Before each launch the player types a predicted landing distance. Score the prediction as well as the hit. Later levels add a raised platform and a wall to clear.' },
-  { id: 'algebra', group: 1, label: 'One-step equations: lane runner (action, advanced)',
+  { id: 'algebra', group: 1, label: 'Math: one-step equations, lane runner',
     topic: 'Solving one-step linear equations', subject: 'Mathematics',
     objective: 'Solve one-step linear equations using inverse operations.',
     gameType: 'runner', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_ADAPT, setting: S_PHONE,
@@ -5333,7 +5344,7 @@ const EXAMPLES = [
     objective: 'Sequence major events of the Civil Rights Movement and explain how one led to another.',
     gameType: 'order', interaction: 'hands', players: 'Small team (3–4, one device)', time: '15 minutes', difficulty: D_INT, setting: S_LAB,
     when: 'Practice after a lesson', tone: T_CALM, style: ST_CLEAN, toggles: { citations: true }, personas: BASE_PANEL.concat('factcheck', 'culture') },
-  { id: 'psych', group: 4, label: 'Reinforcement or punishment? Catch and sort (action, advanced)',
+  { id: 'psych', group: 4, label: 'Psychology: reinforcement or punishment, catch and sort',
     topic: 'Operant conditioning: reinforcement and punishment', subject: 'History / Social Studies',
     objective: 'Classify everyday examples as positive reinforcement, negative reinforcement, positive punishment, or negative punishment.',
     gameType: 'catch', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_ANY,
@@ -5351,7 +5362,64 @@ const EXAMPLES = [
     objective: 'Locate key course policies, due dates, and support resources in the syllabus.',
     gameType: 'scavenger', interaction: 'hands', players: P2, time: '10 minutes', difficulty: D_BEG, setting: S_ANY,
     when: 'Icebreaker', tone: T_PLAY, style: ST_CLEAN, toggles: { lowstakes: true, progress: true }, personas: BASE_PANEL.concat('plain'),
-    extra: 'I will paste my syllabus text below this prompt. Build the hunt from that text only.' }
+    extra: 'I will paste my syllabus text below this prompt. Build the hunt from that text only.' },
+  /* ---- more arcade-style setups (all action level; shown in their own group) ---- */
+  { id: 'phishdef', group: 0, label: 'Cybersecurity: phishing evidence, defender',
+    topic: 'Phishing and governance warning signs', subject: 'Cybersecurity',
+    objective: 'Distinguish legitimate email and governance items from phishing attempts and compliance traps by identifying warning signs.',
+    gameType: 'blaster', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Exam review', tone: T_ENERGY, style: ST_HUD, toggles: { sound: true, combos: true, levels: true, lives: true, powerups: true, boss: true, lowstakes: true },
+    personas: BASE_PANEL.concat('assess', 'ada'),
+    extra: 'Items show raw evidence such as a sender address, a file name, a contract clause, or a log line. Space blocks and the Up arrow approves. The boss is one phishing email whose parts fly at the player, who blocks only the warning signs.' },
+  { id: 'ports', group: 0, label: 'Networking: ports and protocols, bubble match',
+    topic: 'Well-known ports and the protocols that use them', subject: 'Computer Science / Networking',
+    objective: 'Match common TCP and UDP port numbers to their protocols and say what each protocol is used for.',
+    gameType: 'bubble', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Exam review', tone: T_PLAY, style: ST_RETRO, toggles: { sound: true, combos: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('ada'),
+    extra: 'Level 1 fires port numbers at protocol names. Level 2 fires protocol names at what they are used for. Level 3 mixes secure and insecure versions of the same service.' },
+  { id: 'periodic', group: 1, label: 'Chemistry: periodic table families, brick breaker',
+    topic: 'Families of the periodic table', subject: 'Physical Sciences',
+    objective: 'Classify elements as alkali metals, alkaline earth metals, halogens, noble gases, or transition metals.',
+    gameType: 'brickbreaker', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_PLAY, style: ST_RETRO, toggles: { sound: true, combos: true, levels: true, lives: true, powerups: true, lowstakes: true },
+    personas: BASE_PANEL.concat('ada'),
+    extra: 'Bricks show element symbols only. Each level names one family to break.' },
+  { id: 'mitosis', group: 1, label: 'Biology: phases of mitosis, chain collector',
+    topic: 'The phases of mitosis in order', subject: 'Biological Sciences',
+    objective: 'Sequence the phases of mitosis and identify the key event in each phase.',
+    gameType: 'snake', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_FRIEND, style: ST_CLEAN, toggles: { combos: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('learnsci', 'ada'),
+    extra: 'Level 1 collects the phase names in order. Level 2 collects the key event of each phase in order. Decoys are events from meiosis.' },
+  { id: 'vitals', group: 2, label: 'Health: adult vital signs in range, quick tap',
+    topic: 'Normal ranges for adult vital signs', subject: 'Health / Medical',
+    objective: 'Recognize whether an adult vital sign reading is within the normal resting range.',
+    gameType: 'quicktap', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_PHONE,
+    when: 'Homework', tone: T_CALM, style: ST_CLEAN, toggles: { combos: true, levels: true, lowstakes: true, citations: true },
+    personas: BASE_PANEL.concat('factcheck', 'ada'),
+    extra: 'Each item is one reading with its unit, such as a pulse, a respiratory rate, a blood pressure, a temperature, or an oxygen saturation. Use the ranges in my course materials, which I will paste below this prompt.' },
+  { id: 'costs', group: 3, label: 'Business: fixed or variable cost, rhythm lanes',
+    topic: 'Fixed costs and variable costs', subject: 'Economics / Business',
+    objective: 'Classify common business expenses as fixed or variable costs.',
+    gameType: 'rhythm', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_ENERGY, style: ST_CLEAN, toggles: { sound: true, combos: true, levels: true, lowstakes: true },
+    personas: BASE_PANEL.concat('ada'),
+    extra: 'Items are everyday expenses for a small restaurant. The last level adds a third lane for mixed costs.' },
+  { id: 'grammar', group: 4, label: 'English: parts of speech, platform climber',
+    topic: 'Parts of speech in context', subject: 'Language Arts / Composition',
+    objective: 'Identify the part of speech of a highlighted word in a sentence.',
+    gameType: 'platformer', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_ADAPT, setting: S_ANY,
+    when: 'Homework', tone: T_PLAY, style: ST_NOTE, toggles: { combos: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('plain', 'mll'), grade: 'Developmental / Foundational Course',
+    extra: 'Each tier shows a short sentence with one word highlighted. Include words that change their part of speech with context, such as "run" or "light".' },
+  { id: 'hazards', group: 5, label: 'Trades: hazard pictograms, maze chase',
+    topic: 'Hazard communication pictograms', subject: 'Manufacturing / Skilled Trades',
+    objective: 'Match each hazard pictogram to the type of hazard it warns about.',
+    gameType: 'mazechase', interaction: 'action', players: P1, time: '10 minutes', difficulty: D_BEG, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_PLAY, style: ST_RETRO, toggles: { sound: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('safety', 'ada'),
+    extra: 'Draw each pictogram as a simple original SVG symbol in a diamond. Each level names one hazard type, and the player collects only the pictograms that warn of it.' }
 ];
 
 let exampleUndo = null;
@@ -5409,8 +5477,11 @@ function undoExample() {
 
 function populateExamples() {
   const sel = $('exampleSelect');
-  sel.innerHTML = `<option value="">Load an example… (${EXAMPLES.length})</option>` + EXAMPLE_GROUPS.map((g, i) =>
-    `<optgroup label="${escapeHTML(g)}">` + EXAMPLES.filter(x => x.group === i).map(x => `<option value="${x.id}">${escapeHTML(x.label)}</option>`).join('') + '</optgroup>').join('');
+  const opts = list => list.map(x => `<option value="${x.id}">${escapeHTML(x.label)}</option>`).join('');
+  const arcade = EXAMPLES.filter(x => x.interaction === 'action');
+  sel.innerHTML = `<option value="">Load an example… (${EXAMPLES.length})</option>` +
+    `<optgroup label="${escapeHTML(ARCADE_GROUP)}">${opts(arcade)}</optgroup>` +
+    EXAMPLE_GROUPS.map((g, i) => `<optgroup label="${escapeHTML(g)}">${opts(EXAMPLES.filter(x => x.group === i && x.interaction !== 'action'))}</optgroup>`).join('');
 }
 
 /* ?example=ID opens a setup straight from a link on another page. */
