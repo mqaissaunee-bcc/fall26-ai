@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After the gamification workshop: try it in your course</title>
+<meta name="description" content="Twelve follow-up activities for building learning games with AI, from 20-minute quick wins to semester projects, with steps, prompts to copy, and assignment language.">
+<style>
+:root{
+  --paper:#F6F7FB; --surface:#FFFFFF; --sunk:#ECEEF6; --ink:#1A2032; --ink-soft:#4A5268; --line:#D5D9E6;
+  --accent:#4536C9; --accent-soft:#E8E5FB; --accent-ink:#FFFFFF;
+  --teal:#0B6E6D; --teal-soft:#DDF1F0; --warm:#9A3412; --warm-soft:#FBE9DF;
+  --caution:#8A5A00; --caution-soft:#FFF3D6; --ok:#1D6B34; --focus:#1F6FEB;
+  --font-head:"Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --font-body:Charter,"Bitstream Charter","Iowan Old Style","Sitka Text",Cambria,Georgia,serif;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-code:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r-sm:6px; --r-md:12px;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem;
+  --measure:70ch;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#12151F; --surface:#1A1F2D; --sunk:#222839; --ink:#E7EAF3; --ink-soft:#AEB5C8; --line:#343B50;
+    --accent:#A99DFF; --accent-soft:#2B2654; --accent-ink:#12151F;
+    --teal:#5FD0CD; --teal-soft:#123433; --warm:#F5A47A; --warm-soft:#3A2218;
+    --caution:#F2C45A; --caution-soft:#3A2E12; --ok:#7DD89A; --focus:#7FB2FF;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:clamp(1rem,.96rem + .2vw,1.1rem);line-height:1.65}
+a{color:var(--accent);text-underline-offset:.18em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.skip-link{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:var(--s3) var(--s4);z-index:10;font-family:var(--font-ui)}
+.skip-link:focus{left:var(--s2);top:var(--s2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--s5)}
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);align-items:center;justify-content:space-between;padding-top:var(--s3);padding-bottom:var(--s3);font-family:var(--font-ui);font-size:.9rem}
+header.top a{display:inline-flex;align-items:center;min-height:44px}
+.brand{font-weight:650}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.9rem,1.5rem + 2vw,2.9rem);margin:var(--s2) 0 var(--s3);letter-spacing:-.01em}
+h2{font-size:1.5rem;margin:var(--s7) 0 var(--s3);border-bottom:2px solid var(--ink);padding-bottom:var(--s2)}
+h3{font-size:1.15rem;margin:var(--s6) 0 var(--s3)}
+p{max-width:var(--measure);margin:0 0 var(--s4)}
+.eyebrow{margin-top:var(--s6)!important;font-family:var(--font-ui);font-size:.8rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.lede{font-size:1.12em;color:var(--ink-soft)}
+.small{font-size:.85rem;color:var(--ink-soft);font-family:var(--font-ui)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;min-width:44px;padding:0 var(--s4);border-radius:var(--r-sm);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-family:var(--font-ui);font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s4) 0}
+.levels{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin:var(--s4) 0}
+.level{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:var(--r-md);padding:var(--s4)}
+.level.l2{border-top-color:var(--teal)} .level.l3{border-top-color:var(--warm)}
+.level h3{margin:0 0 var(--s2);font-size:1.05rem}
+.level p{font-size:.95rem;margin-bottom:var(--s2)}
+.level p:last-child{margin-bottom:0}
+.callout{border-left:5px solid var(--accent);background:var(--accent-soft);padding:var(--s4) var(--s5);border-radius:0 var(--r-md) var(--r-md) 0;margin:var(--s5) 0;max-width:var(--measure)}
+.callout p:last-child{margin-bottom:0}
+.callout .c-title{font-family:var(--font-ui);font-weight:650;margin-bottom:var(--s2)}
+.callout.caution{border-color:var(--caution);background:var(--caution-soft)}
+.after-controls{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);margin-top:var(--s4)}
+.ctrl-label{font-family:var(--font-ui);font-size:.85rem;font-weight:600;margin:0}
+.chooser{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0}
+.chip{min-height:44px;padding:0 var(--s4);border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--font-ui);font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.key{background:var(--sunk);border-radius:var(--r-sm);padding:var(--s3) var(--s4);line-height:2;max-width:var(--measure)}
+.pill{font-family:var(--font-ui);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sunk);color:var(--ink-soft)}
+.pill.who-f{background:var(--accent-soft);color:var(--ink)}
+.pill.who-s{background:var(--teal-soft);color:var(--teal)}
+.pill.adv{background:var(--warm-soft);color:var(--warm)}
+.act-grid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4)}
+.act.is-done{border-color:var(--ok)}
+.act.is-done h4::after{content:" \2713";color:var(--ok)}
+.act-head{display:flex;justify-content:space-between;gap:var(--s2);align-items:flex-start}
+.act-head h4{margin:0;font-size:1.02rem}
+.act-done{display:flex;align-items:center;gap:6px;min-height:44px;font-family:var(--font-ui);font-size:.85rem;white-space:nowrap;cursor:pointer;margin-top:-10px}
+.act-done input{width:20px;height:20px;accent-color:var(--accent)}
+.act-tags{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s1) 0 var(--s2)}
+.act p{font-size:.95rem}
+.act .acct{font-family:var(--font-ui);font-size:.82rem;padding:var(--s2) var(--s3);border-radius:var(--r-sm);background:var(--sunk)}
+.act .acct.need{border-left:4px solid var(--warm)}
+.act .acct.none{border-left:4px solid var(--ok)}
+.act .open{margin:0 0 var(--s2)}
+.act details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-family:var(--font-ui);font-size:.9rem;font-weight:600;color:var(--accent)}
+.act-steps{padding-left:1.3rem;font-size:.93rem}
+.act-steps li{margin-bottom:var(--s1)}
+.prompt{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);margin-bottom:var(--s2)}
+.prompt-top{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.prompt-top b{font-family:var(--font-ui);font-size:.95rem}
+.prompt blockquote{margin:var(--s2) 0 0;font-family:var(--font-code);font-size:.85rem;background:var(--sunk);padding:var(--s3);border-radius:var(--r-sm);white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);margin-top:var(--s7);padding:var(--s5) 0;font-family:var(--font-ui);font-size:.85rem;color:var(--ink-soft)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media print{.btn,.chooser,.act-done,header.top{display:none!important} .act details{display:block}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">Gamification workshop · Fall 2026 AI series</span>
+    <nav aria-label="Workshop pages">
+      <a href="index.html">Series home</a> &nbsp;·&nbsp;
+      <a href="game-prompt-studio.html">Game Prompt Studio</a> &nbsp;·&nbsp;
+      <a href="vercel-drop-tutorial.html">Put a game online</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="eyebrow">Take-away</p>
+  <h1>After the workshop: try it in your course</h1>
+  <p class="lede">Twelve activities for any discipline, from 20-minute quick wins to semester projects.</p>
+  <p>Choose how you want to browse them. Each activity includes steps and a prompt to copy, and most open the Game Prompt Studio with a matching setup already filled in. Activities that involve students also include assignment language you can paste into your LMS. Check off activities as you finish them; your progress saves in this browser.</p>
+
+  <h2 id="levels">First, pick how players will answer</h2>
+  <p>The biggest difference between a game students replay and a quiz with a theme is what the player does with their hands. The studio's <strong>Interaction</strong> setting controls this.</p>
+  <div class="levels">
+    <div class="level">
+      <h3>Turn-based</h3>
+      <p>Read, decide, choose. The simplest for an AI to build correctly, and the right fit for stories and case decisions.</p>
+      <p class="small">Good first build.</p>
+    </div>
+    <div class="level l2">
+      <h3>Hands-on</h3>
+      <p>Drag, connect, build, adjust. Players answer by doing something on screen, and the game reacts. This is the studio's default.</p>
+      <p class="small">Best balance of play and dependability.</p>
+    </div>
+    <div class="level l3">
+      <h3>Action <span class="pill adv">Advanced</span></h3>
+      <p>Real-time arcade play with levels and lives. Expect two or three rounds of fixes. The prompt always asks for a turn-based mode with the same content.</p>
+      <p class="small">Test on a phone and a laptop before class.</p>
+    </div>
+  </div>
+
+  <h2 id="activities">Activities</h2>
+  <div class="after-controls">
+    <div>
+      <p class="ctrl-label" id="viewLbl">Browse by</p>
+      <div class="chooser" role="group" aria-labelledby="viewLbl">
+        <button type="button" class="chip" data-view="time" aria-pressed="true">Time needed</button>
+        <button type="button" class="chip" data-view="goal" aria-pressed="false">Goal</button>
+        <button type="button" class="chip" data-view="week" aria-pressed="false">30-day challenge</button>
+      </div>
+    </div>
+    <div>
+      <p class="ctrl-label" id="whoLbl">Show</p>
+      <div class="chooser" role="group" aria-labelledby="whoLbl">
+        <button type="button" class="chip" data-who="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-who="f" aria-pressed="false">For your prep</button>
+        <button type="button" class="chip" data-who="s" aria-pressed="false">With students</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="key small">
+    <span class="pill who-f">For your prep</span> You use AI to build the game. Students only play the file or link you share.
+    <br><span class="pill who-s">With students</span> Students take part in making or testing. Each one says whether students need an account.
+  </div>
+
+  <p class="small" id="afterCount" aria-live="polite"></p>
+  <div id="afterList"></div>
+  <div class="btn-row"><button type="button" class="btn ghost" id="resetBtn">Clear my check marks</button></div>
+
+  <div class="callout">
+    <p class="c-title">Before you involve students</p>
+    <p>Check your institution's AI policy and tell students how AI is being used in your course. Don't require students to create accounts with outside companies; the "no student accounts needed" activities work for everyone. Never upload student work or records to a personal account.</p>
+  </div>
+  <div class="callout caution">
+    <p class="c-title">Before any game reaches students</p>
+    <p>Play it all the way through yourself. Check every answer against your course materials, try it with the keyboard only, and open it on a phone. The studio's <a href="game-prompt-studio.html#after">After You Build It</a> section has the full checklist and the follow-up prompts for fixes.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built for the Fall 2026 faculty AI workshop series · Brookdale Community College · 2026. The Game Prompt Studio is adapted, with permission, from John Sands' Game Blueprint Generator.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "gamification-after-workshop-v1";
+  var STUDIO = "game-prompt-studio.html";
+  var state = {acts:{}};
+  try { var saved = JSON.parse(localStorage.getItem(KEY)); if (saved && saved.acts) state.acts = saved.acts; } catch (e) {}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  var TIME = {quick:"Under 30 minutes", build:"1–2 hours", project:"Half a day or ongoing"};
+  var GOAL = {review:"Review and retrieval practice", skills:"Hands-on skill practice", energy:"Class energy and engagement", create:"Students as designers"};
+  var WEEK = {1:"Week 1: Quick wins", 2:"Week 2: Make it hands-on", 3:"Week 3: Bring it to class", 4:"Week 4: Bring students in"};
+  var NOACCT = "No student accounts needed. Students only play or review what you post.";
+  var ACCT = "Students need an account with an AI tool. Make this optional, offer a no-account alternative, and check your institution's AI policy.";
+
+  var acts = [
+    {id:"f-warmup", who:"f", time:"quick", goal:"energy", week:1, ex:"phishing", exLabel:"Open the whole-room example",
+     t:"One warm-up game for next week",
+     d:"Pick the topic of your next class and build a five-to-ten-minute game to open it on the projector.",
+     steps:["Open the studio example, then replace the topic and objective with your own.","Keep Players on Whole class and Where It Is Played on Classroom projector.","Copy the prompt into your AI assistant and download the game it builds.","Play it once at your desk, then open class with it."],
+     p:"Play through this game as a first-time student would. List anything confusing in the rules, any answer you think is wrong or debatable, and anything that would not be readable from the back of a classroom. Then fix those and give me the complete updated file."},
+    {id:"f-syllabus", who:"f", time:"quick", goal:"energy", week:1, ex:"syllabus", exLabel:"Open the syllabus hunt example",
+     t:"First-week syllabus hunt",
+     d:"Turn your syllabus into a scavenger hunt that pairs complete on day one, in place of reading it aloud.",
+     steps:["Open the studio example and copy the prompt.","Paste your syllabus text under the prompt in the AI assistant.","Check that every answer in the game matches the syllabus.","Post the game where students will find it in week one."],
+     p:"Here is my syllabus. Build the scavenger hunt from this text only. Every clue must be answerable from the syllabus, and the review at the end must quote the exact line where each answer is found.\n\n[paste syllabus text]"},
+    {id:"f-upgrade", who:"f", time:"quick", goal:"skills", week:1,
+     t:"Upgrade a game that feels like a quiz",
+     d:"Take a game you already built and ask for the same content with players answering by doing, not by picking A to D.",
+     steps:["Open the conversation where the game was built, or upload the game file to a new one.","Paste the prompt below.","Play the new version and check that no content was dropped.","Keep both versions; the earlier one is a fine accessible alternative."],
+     p:"Keep all of the content in this game, but change how the player answers. Replace every multiple-choice question with direct manipulation that suits the content: dragging items into place, drawing connections, assembling an answer from parts, adjusting a slider and watching the result, or clicking the relevant spot in a diagram or document. At most one challenge in five may stay multiple choice. Make the game world react visibly to every move, keep every interaction usable from the keyboard, and give me the complete updated file."},
+    {id:"f-check", who:"f", time:"quick", goal:"review", week:2, link:STUDIO + "#after", linkLabel:"Open the After You Build It checklist",
+     t:"Check a game before students see it",
+     d:"Run the accuracy, accessibility, and device checks on one game, and fix what you find.",
+     steps:["Play the whole game and write down every wrong or debatable answer.","Play it again with the keyboard only, then on a phone.","Paste the prompt below along with your notes.","Play the fixed version once more before sharing it."],
+     p:"Review this game as an accessibility specialist and as a subject matter expert. List every place where: an answer is wrong or debatable, the keyboard cannot reach a control, color is the only signal, text contrast is too low, or the layout breaks on a narrow phone. Then fix each item and give me the complete updated file, with a short list of what you changed.\n\nProblems I found while playing:\n[your notes]"},
+    {id:"f-exam", who:"f", time:"build", goal:"review", week:2, ex:"exam3", exLabel:"Open the combined-lesson example",
+     t:"Exam review from several lessons",
+     d:"Combine the lessons an exam covers into one review game that tags every challenge with its lesson.",
+     steps:["In the studio, choose your course, then open Combine lessons and tick the lessons on the exam.","Narrow each lesson to the topics you tested, if you like.","Choose a game type; an escape room or a strategy board works well for mixed review.","Build it, play it, and check that every lesson is represented."],
+     p:"At the end of the game, show the player a results table by lesson: how many challenges they met from each lesson, how many they got right, and which lesson to review first. Give me the complete updated file."},
+    {id:"f-build", who:"f", time:"build", goal:"skills", week:2, ex:"linux", exLabel:"Open the build-and-run example",
+     t:"Build-and-run practice for one hard skill",
+     d:"Choose the skill students most often get wrong and build a game where they assemble the answer and watch it run.",
+     steps:["Name one skill where students must construct something: a command, a circuit, an equation, a citation, a journal entry.","Open the studio example and replace the topic, objective, and scenario with yours.","In Anything Else, describe what a correct result should look like when it runs.","Build it and try to break it with the mistakes your students make."],
+     p:"Add decoy parts based on these mistakes my students commonly make, and make each one fail in the way the real thing would, with a one-sentence explanation. Give me the complete updated file.\n\nCommon mistakes:\n[list them]"},
+    {id:"f-action", who:"f", time:"build", goal:"energy", week:3, ex:"osi", adv:true, exLabel:"Open the action example",
+     t:"An action game with an accessible mode",
+     d:"Build a real-time sorting game for fast classification practice. This is the advanced level: plan for two or three rounds of fixes.",
+     steps:["Open the studio example and replace the topic and bins with your own categories.","Build it, then play the action mode and the turn-based mode all the way through.","Use the prompt below for anything that feels unfair or broken.","Offer both modes to students and tell them either one earns full credit."],
+     p:"I played the game and found these problems. Fix them without removing the turn-based accessible mode, keep labels on moving objects to three words or fewer, and make sure speed never matters more than knowing the content. Give me the complete updated file.\n\nProblems:\n[describe what happened, on which device]"},
+    {id:"s-room", who:"s", time:"quick", goal:"review", week:3, acct:false, ex:"phishing", exLabel:"Open the whole-room example",
+     t:"Whole-room game on the projector",
+     d:"Run one game with the class in teams. Teams direct the moves and you carry them out at the keyboard.",
+     steps:["Build or reuse a whole-class game and open it on the projector.","Split the room into teams and explain the rules in under a minute.","After each round, ask a team to explain its reasoning before you reveal the answer.","Post the game afterward so students can replay it on their own."],
+     p:"Add a facilitator view to this game: a pause-and-discuss prompt after each round, a visible team scoreboard, and a button that reveals the explanation only when I click it. Give me the complete updated file.",
+     tell:"We played a review game in class today. It's posted here if you'd like to replay it on your own. It isn't graded, you can play as many times as you like, and there's a turn-based mode if you prefer no time pressure."},
+    {id:"s-playtest", who:"s", time:"build", goal:"create", week:3, acct:false,
+     t:"Play-test day: students find the problems",
+     d:"Students play a draft game and report what is confusing, wrong, or unfair. You use their reports to fix it.",
+     steps:["Post a draft game and tell students it is a draft.","Students play in pairs and fill in the play-test report.","Collect the reports and paste the common problems into the prompt below.","Show the class the fixed version and what changed because of them."],
+     p:"My students play-tested this game. Here are the problems they reported. Fix each one, tell me which reports you think are mistaken and why, and give me the complete updated file.\n\nStudent reports:\n[paste a summary]",
+     assign:"Play the draft game posted in this module with a partner. Submit a short play-test report: (1) one thing that was confusing in the rules, (2) one answer or explanation you think is wrong or unclear, and why, citing our course materials, (3) one change that would make the game better for learning. You don't need an AI tool or an account for this assignment."},
+    {id:"s-bank", who:"s", time:"project", goal:"create", week:4, acct:false,
+     t:"Students write the content, you build the game",
+     d:"Each student submits challenge items with wrong options drawn from real mistakes. You combine the best into one class game.",
+     steps:["Give students the assignment language and a deadline before the exam.","Pick the strongest items and correct any errors.","Paste them under the prompt below, with a game from the studio or a new one.","Credit the contributors on the game's start screen, with their permission."],
+     p:"Replace the content data in this game with the items below, written by my students. Keep the game logic unchanged. Fix grammar only; flag any item you believe is factually wrong, and do not silently change it. Give me the complete updated file.\n\nItems:\n[paste items]",
+     assign:"Write three review items for [unit]. For each one, give: the question or task, the correct answer, two wrong answers that a classmate might plausibly choose, and one sentence explaining why the correct answer is right. Base the wrong answers on real mistakes, not silly ones. The best items will be built into a class review game. You don't need an AI tool or an account for this assignment."},
+    {id:"s-design", who:"s", time:"project", goal:"create", week:4, acct:true, link:STUDIO, linkLabel:"Open the Game Prompt Studio",
+     t:"Students design a game for next semester's class",
+     d:"Teams use the studio and an AI assistant to build a game that teaches one concept, then fact-check it and reflect on what they changed.",
+     steps:["Teams choose a concept the class found difficult.","They fill in the studio, build a first version, and play-test another team's game.","They fix problems, check every answer against course materials, and run the accessibility checks.","They submit the game, the prompt, and a reflection."],
+     p:"We are students building a learning game for next semester's class. Before you build anything, ask us three questions about the concept, the mistakes students make with it, and how we will know the game worked.",
+     assign:"In a team of three, build a short learning game that teaches [concept] to a student taking this course next semester. Submit: (1) the game file or link, (2) the prompt you used, and (3) a 300-word reflection on one error you caught in the AI's version, one change you made after play-testing, and how you checked accessibility. Using an AI tool is optional: a team may instead submit a paper prototype with the full content written out. Don't upload personal information about yourself or others."},
+    {id:"f-set", who:"f", time:"project", goal:"review", week:4, link:"vercel-drop-tutorial.html", linkLabel:"Open the hosting tutorial",
+     t:"A game for every unit, online in one place",
+     d:"Reuse one game you like as the shell for every unit, then put the set online with a link for each.",
+     steps:["Pick the game that worked best and ask for a version that reads its content from one data block.","For each unit, use the prompt below with that unit's content.","Check each game, then put them online with the hosting tutorial.","Add the links to your LMS modules, one per unit."],
+     p:"Use this game as a template. Keep the design, rules, and code exactly as they are, and replace only the content data block with new content for the unit below. Write the same number of challenges at the same mix of difficulty, and give me the complete file.\n\nUnit:\n[paste the unit's topics, objectives, and key terms]"}
+  ];
+
+  var afterList = document.getElementById("afterList");
+  var afterCount = document.getElementById("afterCount");
+  var view = "time", who = "all";
+
+  function copyText(text, btn){
+    var original = btn.textContent;
+    function done(ok){ btn.textContent = ok ? "Copied" : "Select and copy manually"; setTimeout(function(){ btn.textContent = original; }, 1800); }
+    function fallback(){
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "absolute"; ta.style.left = "-9999px";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta); done(ok);
+      } catch (e) { done(false); }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    else fallback();
+  }
+  function copyBlock(label, text, title){
+    var d = el("div","prompt");
+    var top = el("div","prompt-top");
+    top.appendChild(el("b",null,label));
+    var btn = el("button","btn ghost act-copy","Copy");
+    btn.type = "button"; btn.dataset.copy = text; btn.setAttribute("aria-label","Copy " + label.toLowerCase() + " for: " + title);
+    top.appendChild(btn); d.appendChild(top);
+    d.appendChild(el("blockquote",null,text));
+    return d;
+  }
+  function card(a){
+    var c = el("article","act" + (state.acts[a.id] ? " is-done" : ""));
+    var head = el("div","act-head");
+    head.appendChild(el("h4",null,a.t));
+    var lab = el("label","act-done");
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state.acts[a.id];
+    cb.setAttribute("aria-label","Mark done: " + a.t);
+    cb.addEventListener("change", function(){ state.acts[a.id] = cb.checked; c.classList.toggle("is-done", cb.checked); save(); updateCount(); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" Done"));
+    head.appendChild(lab); c.appendChild(head);
+    var tags = el("div","act-tags");
+    tags.appendChild(el("span","pill who-" + a.who, a.who === "f" ? "For your prep" : "With students"));
+    tags.appendChild(el("span","pill",TIME[a.time]));
+    tags.appendChild(el("span","pill",GOAL[a.goal]));
+    if (a.adv) tags.appendChild(el("span","pill adv","Advanced"));
+    c.appendChild(tags);
+    c.appendChild(el("p",null,a.d));
+    if (a.who === "s") c.appendChild(el("p","acct " + (a.acct ? "need" : "none"), a.acct ? ACCT : NOACCT));
+    if (a.ex || a.link){
+      var p = el("p","open");
+      var link = el("a","btn ghost", a.exLabel || a.linkLabel);
+      link.href = a.ex ? STUDIO + "?example=" + a.ex : a.link;
+      p.appendChild(link); c.appendChild(p);
+    }
+    var det = document.createElement("details");
+    det.appendChild(el("summary",null,"Steps, prompt" + (a.assign ? ", and assignment" : a.tell ? ", and note to students" : "")));
+    var ol = el("ol","act-steps");
+    a.steps.forEach(function(s){ ol.appendChild(el("li",null,s)); });
+    det.appendChild(ol);
+    det.appendChild(copyBlock(a.ex || a.id === "s-design" ? "Follow-up prompt" : "Prompt", a.p, a.t));
+    if (a.assign) det.appendChild(copyBlock("Assignment language", a.assign, a.t));
+    if (a.tell) det.appendChild(copyBlock("Note to students (for your LMS)", a.tell, a.t));
+    c.appendChild(det);
+    return c;
+  }
+  function updateCount(){
+    var shown = acts.filter(function(a){ return who === "all" || a.who === who; });
+    var done = shown.filter(function(a){ return state.acts[a.id]; }).length;
+    afterCount.textContent = "Showing " + shown.length + " activities. " + done + " done.";
+  }
+  function renderActs(){
+    afterList.innerHTML = "";
+    var keys = view === "time" ? Object.keys(TIME) : view === "goal" ? Object.keys(GOAL) : ["1","2","3","4"];
+    var labels = view === "time" ? TIME : view === "goal" ? GOAL : WEEK;
+    keys.forEach(function(k){
+      var items = acts.filter(function(a){
+        var match = view === "time" ? a.time === k : view === "goal" ? a.goal === k : String(a.week) === k;
+        return match && (who === "all" || a.who === who);
+      });
+      if (!items.length) return;
+      var grp = el("div","act-group");
+      grp.appendChild(el("h3",null,labels[k]));
+      var grid = el("div","act-grid");
+      items.forEach(function(a){ grid.appendChild(card(a)); });
+      grp.appendChild(grid);
+      afterList.appendChild(grp);
+    });
+    if (view === "week") afterList.appendChild(el("p","small","The challenge uses all twelve activities, three per week. Do them in any order within a week."));
+    if (!afterList.children.length) afterList.appendChild(el("p",null,"No activities match this filter."));
+    updateCount();
+  }
+  afterList.addEventListener("click", function(e){
+    var btn = e.target.closest(".act-copy");
+    if (btn) copyText(btn.dataset.copy, btn);
+  });
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    b.addEventListener("click", function(){
+      view = b.dataset.view;
+      document.querySelectorAll("[data-view]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      renderActs();
+    });
+  });
+  document.querySelectorAll("[data-who]").forEach(function(b){
+    b.addEventListener("click", function(){
+      who = b.dataset.who;
+      document.querySelectorAll("[data-who]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      renderActs();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    state.acts = {}; save(); renderActs();
+    afterCount.textContent = "Check marks cleared. " + afterCount.textContent;
+  });
+  renderActs();
+})();
+</script>
+</body>
+</html>

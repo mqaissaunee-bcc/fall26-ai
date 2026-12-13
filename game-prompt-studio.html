@@ -836,6 +836,14 @@
   .players-note { margin: 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--card-bg); }
   .example-note { margin: -8px 0 18px; }
   .preset-btn.example-btn { border-color: var(--accent); color: var(--accent); }
+  .example-select { width: auto; min-width: 0; max-width: min(100%, 340px); text-overflow: ellipsis; min-height: 40px; padding: 6px 34px 6px 12px; font-size: 13px; border: 1.5px solid var(--accent); border-radius: 4px; background-color: var(--paper); color: var(--ink); }
+  .builder-column, .presets, .field, .field-grid { min-width: 0; }
+  .field select { min-width: 0; max-width: 100%; }
+  @media (max-width: 600px) { .example-select { flex: 1 1 100%; width: 100%; max-width: 100%; } }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .advanced-warn { border: 1.5px solid var(--accent); border-left-width: 6px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink); background: var(--paper); border-radius: 4px; }
+  .advanced-warn[hidden] { display: none; }
+  .gcard .lvl { display: inline-block; margin-top: 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; }
   /* Accessibility fixes */
   .placeholder-text { color: var(--ink-soft); }
   .preview-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -868,7 +876,7 @@
       <div class="subtitle">Compose a detailed prompt that has an AI assistant build a playable, single-file learning game for any course, from transfer classes to workforce training.</div>
     </div>
     <div class="masthead-actions">
-      <span class="pill">v1.4</span>
+      <span class="pill">v1.5</span>
       <button class="pill" id="themeBtn" type="button">Dark mode</button>
       <span class="pill accent">For educators</span>
     </div>
@@ -881,7 +889,9 @@
     <!-- Presets -->
     <div class="presets">
       <span class="preset-label">New here? →</span>
-      <button class="preset-btn example-btn" id="exampleBtn" type="button">Load an example</button>
+      <label class="visually-hidden" for="exampleSelect">Load an example setup</label>
+      <select class="example-select" id="exampleSelect"><option value="">Load an example…</option></select>
+      <button class="preset-btn example-undo" id="exampleUndo" type="button" hidden>Undo example</button>
       <span class="preset-break" aria-hidden="true"></span>
       <span class="preset-label">Quick start →</span>
       <button class="preset-btn" data-preset="warmup">Lecture Warm-Up</button>
@@ -1145,6 +1155,20 @@
         </div>
         <p class="group-note players-note" id="playersNote" role="status" hidden></p>
 
+        <label class="field">
+          <span class="field-label">Interaction: How the Player Answers</span>
+          <select id="interaction">
+            <option value="turn">Turn-based: read, decide, choose (the simplest to build)</option>
+            <option value="hands">Hands-on: drag, connect, build, adjust (recommended)</option>
+            <option value="action">Action: real-time arcade play, with levels (advanced)</option>
+          </select>
+        </label>
+        <p class="group-note" id="interactionHelp">Hands-on is the default: players answer by doing something on screen, so the game is more than a quiz with a theme. Turn-based is the simplest for an AI to build correctly.</p>
+        <div class="advanced-warn" id="actionWarn" role="status" hidden>
+          <strong>Advanced.</strong> A real-time game is the hardest kind for an AI to get right in one try. Expect two or three rounds of fixes, test it on a phone as well as a laptop, and play it yourself before students do. The prompt always asks for a turn-based mode with the same content, so no student is shut out by speed, motion, or a screen reader.
+        </div>
+        <p class="group-note" id="interactionNote" role="status" hidden></p>
+
         <div class="field-grid two">
           <label class="field">
             <span class="field-label">Difficulty</span>
@@ -1304,6 +1328,43 @@
           <span>Printable version for a no-device classroom</span>
         </div>
       </div>
+
+      <div class="panel-presets" style="margin-top: 18px;">
+        <span class="preset-label">Game feel →</span>
+        <button type="button" class="mini-btn" id="feelArcade">Full arcade feel</button>
+        <button type="button" class="mini-btn" id="feelNone">Keep it plain</button>
+      </div>
+      <div class="toggles" id="feelToggles">
+        <div class="toggle" data-toggle="juice" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Animated feedback (score pops, reactions, transitions)</span>
+        </div>
+        <div class="toggle" data-toggle="combos" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Streaks and combo multiplier</span>
+        </div>
+        <div class="toggle" data-toggle="levels" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Levels that add a new twist</span>
+        </div>
+        <div class="toggle" data-toggle="lives" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Lives or a health bar</span>
+        </div>
+        <div class="toggle" data-toggle="powerups" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Power-ups earned by correct moves</span>
+        </div>
+        <div class="toggle" data-toggle="boss" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Final boss round</span>
+        </div>
+        <div class="toggle" data-toggle="opponent" data-feel="1" tabindex="0" role="switch" aria-checked="false">
+          <div class="toggle-box">✓</div>
+          <span>Computer opponent to beat</span>
+        </div>
+      </div>
+      <p class="group-note">These make a game feel alive. They work at every interaction level and with every game type.</p>
 
       <div class="panel-presets" style="margin-top: 18px;">
         <span class="preset-label">Audio →</span>
@@ -3286,6 +3347,8 @@ const TYPE_GROUPS = [
   ['story', 'Stories & decisions'],
   ['puzzle', 'Puzzles & exploration'],
   ['strategy', 'Strategy & systems'],
+  ['handson', 'Hands-on: build, connect, explore'],
+  ['arcade', 'Action (advanced)'],
   ['live', 'Whole-room & team']
 ];
 
@@ -3318,7 +3381,18 @@ const GAME_TYPES = [
 
   { id: 'liveguess', group: 'live', name: 'Which Is It?', purpose: 'Vote and reveal as a room', desc: 'Everyone judges the same example (real or fake, safe or unsafe, A or B), then sees the answer.', use: 'Use for judgment calls: phishing or legitimate, valid or invalid argument, primary or secondary source, safe or unsafe practice.', promptTraits: 'show one example at a time on the projector with two or three possible verdicts; let the room vote by show of hands with the instructor entering the counts, or have each player tap a verdict on a shared device; reveal the answer with an explanation; keep a tally of how the room did on each round' },
   { id: 'showdown', group: 'live', name: 'Team Showdown', purpose: 'Compete in teams', desc: 'Teams take turns answering; a wrong answer gives the other team a chance to steal.', use: 'Use for lively whole-class review where discussion inside each team is the real learning.', promptTraits: 'support two to six named teams with an instructor-run scoreboard; alternate turns; allow a steal after a wrong answer; build in a pause for teams to confer before answering; include a final round in which trailing teams can still catch up' },
-  { id: 'estimate', group: 'live', name: 'Closest Guess', purpose: 'Estimate and calibrate', desc: 'Everyone estimates a number; the closest guess wins and the spread starts a discussion.', use: 'Use for number sense and judgment: magnitudes, costs, probabilities, dosages, distances, dates, or grading with a rubric.', promptTraits: 'ask questions answered with a number; collect each player\'s or team\'s estimate; reveal the true value with the source of the figure; show how spread out the guesses were; score by closeness rather than exact match' }
+  { id: 'estimate', group: 'live', name: 'Closest Guess', purpose: 'Estimate and calibrate', desc: 'Everyone estimates a number; the closest guess wins and the spread starts a discussion.', use: 'Use for number sense and judgment: magnitudes, costs, probabilities, dosages, distances, dates, or grading with a rubric.', promptTraits: 'ask questions answered with a number; collect each player\'s or team\'s estimate; reveal the true value with the source of the figure; show how spread out the guesses were; score by closeness rather than exact match' },
+  { id: 'versus', group: 'strategy', mode: 'turn', name: 'Strategy vs. Computer', purpose: 'Outplay an opponent', desc: 'Claim territory on a board by solving challenges, against a computer opponent that fights back.', use: 'Use for solo practice that needs stakes: accounting entries, grammar, chemistry, pharmacology, case law, or any mixed review.', promptTraits: 'draw a board of tiles; the player and a computer opponent take turns claiming a tile by solving the challenge attached to it; a row, a region, or a majority wins; give the opponent easy, medium, and hard settings and let it make plausible mistakes; let the player choose which tile to attempt so that position matters as well as knowledge' },
+
+  { id: 'builder', group: 'handson', mode: 'hands', name: 'Build It & Run It', purpose: 'Assemble, then test', desc: 'Put parts together into something that runs: a circuit, a command, a sentence, an equation, a plan.', use: 'Use where the skill is constructing something correct: commands and code, circuits, chemical equations, citations, care plans, journal entries, or sentences.', promptTraits: 'give the player a tray of parts and a workspace; the player assembles a solution by dragging, snapping, or selecting parts in order; pressing Run animates the result so a correct build visibly works and an incorrect one visibly fails in the way the real thing would; include decoy parts based on common mistakes; allow unlimited rebuilds and explain each failure' },
+  { id: 'connect', group: 'handson', mode: 'hands', name: 'Wire It Up', purpose: 'Connect what belongs together', desc: 'Draw lines between items that are related, then power it on to see which connections hold.', use: 'Use for relationships: ports and protocols, causes and effects, muscles and actions, terms and examples, network cabling, or accounts and statements.', promptTraits: 'show two or three columns or clusters of nodes; the player draws a line between related nodes by dragging, or by selecting one node and then another; allow many-to-one links where the content calls for it; pressing Power On lights the correct links and breaks the wrong ones with a reason; later rounds add nodes that connect to nothing' },
+  { id: 'launcher', group: 'handson', mode: 'hands', name: 'Aim & Launch', purpose: 'Set it up, let it fly', desc: 'Choose the values, launch, and watch whether the shot lands on target.', use: 'Use for quantities and estimates: projectile motion, dosage, loan terms, statistics, unit conversions, angles, or any answer on a number line.', promptTraits: 'present a target and let the player set one to three values with sliders, dials, or typed numbers before launching; animate the flight or the result using the real formula with correct units; show how far off the shot was and why; never use time pressure: the player may adjust and relaunch, and fewer launches earn more points' },
+  { id: 'maze', group: 'handson', mode: 'hands', name: 'Maze Explorer', purpose: 'Find the right route', desc: 'Move a character through rooms and gates; each junction is a decision that only the right knowledge opens.', use: 'Use for pathways and flows: blood through the heart, a packet through a network, a bill through a legislature, a process map, or a decision tree.', promptTraits: 'draw a tile-based map the player moves through one step at a time with arrow keys, on-screen arrows, or taps (no real-time movement); gates, junctions, and keys represent content decisions, and wrong turns lead to short dead ends that explain the mistake; show a mini-map of the route taken; the finished route should itself be the correct pathway or process' },
+
+  { id: 'catch', group: 'arcade', mode: 'action', name: 'Catch & Sort', purpose: 'Sort on the fly', desc: 'Items fall from the top; steer each one into the bin where it belongs.', use: 'Use for fast classification once the basics are taught: OSI layers, parts of speech, acids and bases, debit or credit, tissue types.', promptTraits: 'drop labeled items from the top of the screen at a gentle, slowly rising speed; the player steers each one into one of two to four labeled bins with arrow keys, drag, or taps on the bins; a wrong bin shows the right one and a reason, and that item returns later; keep each label to three words or fewer' },
+  { id: 'runner', group: 'arcade', mode: 'action', name: 'Lane Runner', purpose: 'Pick the right lane', desc: 'A character runs forward; steer into the lane or gate that shows the correct answer.', use: 'Use for quick single-step skills: arithmetic and algebra steps, vocabulary, true or false, symbol recognition, or next step in a procedure.', promptTraits: 'show a character moving forward through three lanes; a short prompt appears, then gates arrive showing possible answers and the player changes lanes with arrow keys, swipes, or taps; slow the run while a new prompt is shown; speed rises a little each level; a wrong gate costs a life and shows the correct answer' },
+  { id: 'blaster', group: 'arcade', mode: 'action', name: 'Defender', purpose: 'Stop the wrong ones', desc: 'Statements drift toward your base; stop the false or harmful ones and let the true ones through.', use: 'Use for telling right from wrong at a glance: myths and facts, safe and unsafe practice, valid and invalid syntax, threats and normal traffic.', promptTraits: 'send short statements or items drifting toward the player\'s base; the player moves and fires, or taps, to stop only the ones that are false, unsafe, or invalid, and loses points for stopping a correct one; show a one-line reason for every item at the end of each wave; start slowly and add speed and look-alike items in later waves' },
+  { id: 'quicktap', group: 'arcade', mode: 'action', name: 'Quick Tap', purpose: 'Spot it and tap it', desc: 'Items pop up around the board; tap only the ones that match the rule on screen.', use: 'Use for recognition drills: prime numbers, irregular verbs, hazard symbols, renewable resources, or examples of a concept.', promptTraits: 'state one rule at the top of the board (for example "tap the renewable resources"); items pop up briefly in a grid and the player taps or presses the matching key for the ones that fit; change the rule each round; missed and wrong taps are listed with reasons after the round; pop-up time starts generous and shortens gradually' }
 ];
 
 /* ============================================================
@@ -3361,6 +3435,7 @@ const state = {
   time: '10 minutes',
   difficulty: 'Intermediate — practice after instruction',
   setting: 'Any device (phone, tablet, or laptop)',
+  interaction: 'hands',   // turn | hands | action
   when: '',
   style: 'Clean and modern (flat shapes, generous spacing)',
   tone: 'Playful / engaging',
@@ -3373,6 +3448,7 @@ const state = {
     hints: false, leaderboard: false, timer: false, progress: false, proof: false,
     lmsSafe: false, teacher: false, print: false,
     sound: false, music: false, narration: false, listening: false, clips: false,
+    juice: true, combos: false, levels: false, lives: false, powerups: false, boss: false, opponent: false,
     keyboard: true, screenreader: true, contrast: true, motion: true, untimed: true,
     captions: false, textsize: false, dyslexia: false,
     accuracy: true, misconceptions: true, aligned: true, application: false, lowstakes: false, citations: false
@@ -3786,7 +3862,7 @@ function renderTypeCards() {
     btn.innerHTML = `
       <div class="gcard-name">${t.name}</div>
       <div class="gcard-purpose">${t.purpose}</div>
-      <div class="gcard-desc">${t.desc}</div>`;
+      <div class="gcard-desc">${t.desc}</div>${t.mode === 'action' ? '<span class="lvl">Advanced · real-time</span>' : ''}`;
     btn.addEventListener('click', () => {
       state.gameType = t.id;
       renderTypeCards();
@@ -3805,11 +3881,11 @@ function renderTypeCards() {
 const TYPE_CUES = [
   { re: /\b(?:defin|vocabular|terminolog|terms?\b|glossar|acronym|abbreviat|symbols?\b)\w*/i, ids: ['matching', 'wordgame', 'bingo'] },
   { re: /\b(?:remember|recall|memoriz|list the|name the|recogniz|fluen|automatic)\w*/i, ids: ['speedround', 'matching', 'trivia'] },
-  { re: /\b(?:classif|categoriz|sort\b|sorting|types? of|kinds? of|group\b|grouping|distinguish|differentiat)\w*/i, ids: ['dragdrop', 'cardgame'] },
+  { re: /\b(?:classif|categoriz|sort\b|sorting|types? of|kinds? of|group\b|grouping|distinguish|differentiat)\w*/i, ids: ['dragdrop', 'cardgame', 'catch'] },
   { re: /\b(?:compar|contrast|versus|vs\b|similarit|difference)\w*/i, ids: ['dragdrop', 'cardgame', 'liveguess'] },
   { re: /\b(?:steps?\b|procedur|sequence|order of|stages?\b|phases?\b|protocol|workflow|lifecycle|life cycle|cycle)\w*/i, ids: ['order', 'escape'] },
   { re: /\b(?:histor|chronolog|timeline|eras?\b|centur|decades?|milestones?)\w*/i, ids: ['order', 'trivia'] },
-  { re: /\b(?:identify|label|parts?\b|components?|structures?|anatom|locate|diagram|topolog)\w*/i, ids: ['label', 'matching'] },
+  { re: /\b(?:identify|label|parts?\b|components?|structures?|anatom|locate|diagram|topolog)\w*/i, ids: ['label', 'matching', 'connect'] },
   { re: /\b(?:errors?\b|mistakes?|debug|proofread|correct the|faults?\b|violations?|audit|inspect)\w*/i, ids: ['spoterror', 'diagnose'] },
   { re: /\b(?:diagnos|troubleshoot|root cause|symptoms?|triage|assess the)\w*/i, ids: ['diagnose', 'mystery'] },
   { re: /\b(?:ethic|communicat|customer service|interpersonal|soft skills?|conflict|professional|integrity|dilemma|judg[e]?ment)\w*/i, ids: ['branching', 'simulation'] },
@@ -3818,7 +3894,11 @@ const TYPE_CUES = [
   { re: /\b(?:career|certification|credential|pathway|job roles?)\w*/i, ids: ['rpg', 'simulation'], w: 0.8 },
   { re: /\b(?:calculat|solv|comput|unit conversion|converting between|formula|equation|'s law|law of)\w*/i, ids: ['sandbox', 'speedround', 'escape'] },
   { re: /\b(?:in order|in sequence|arrange|rank\b|ranking|events?\b|causes? and effects?|first to last)\w*/i, ids: ['order', 'trivia'] },
-  { re: /\b(?:explain how|describe how|process\b|processes|pathway|mechanism|converted|inputs?\b|outputs?\b|flow of)\w*/i, ids: ['order', 'label', 'sandbox'] },
+  { re: /\b(?:explain how|describe how|process\b|processes|pathway|mechanism|converted|inputs?\b|outputs?\b|flow of)\w*/i, ids: ['order', 'maze', 'label'] },
+  { re: /\b(?:build|construct|assembl|configur|write (?:a|the)|compose|create a|set up|balance|wire\b|wiring)\w*/i, ids: ['builder', 'sandbox'] },
+  { re: /\b(?:relationship|relate|map (?:each|the)|match (?:each|the)|connect|link|corresponds?|pairs? with)\w*/i, ids: ['connect', 'matching'] },
+  { re: /\b(?:angle|trajector|projectile|dosage|dose\b|interest rate|velocity|force\b|distance|range\b)\w*/i, ids: ['launcher', 'sandbox'] },
+  { re: /\b(?:route|pathway|flows? through|path of|travels?|circulat|journey)\w*/i, ids: ['maze', 'order'] },
   { re: /\b(?:variables?|relationship between|effect of|increase|decrease|model\b|predict|simulat|graph)\w*/i, ids: ['sandbox', 'estimate'] },
   { re: /\b(?:estimat|magnitude|approximat|probabilit|how (?:big|small|large|far|much|many)|scale\b)\w*/i, ids: ['estimate', 'sandbox'] },
   { re: /\b(?:budget|financ|invest|manag|resources?|supply|demand|market|revenue|cost|risk|strateg|policy)\w*/i, ids: ['tycoon', 'simulation'] },
@@ -4117,6 +4197,41 @@ function buildGameDesign(t) {
   return lines.join('\n');
 }
 
+const LEVEL_RANK = { turn: 0, hands: 1, action: 2 };
+const LEVEL_NAME = { turn: 'Turn-based', hands: 'Hands-on', action: 'Action' };
+
+function buildInteraction(t) {
+  const lv = state.interaction, g = state.toggles, out = [];
+  if (lv === 'turn') {
+    out.push('Interaction level: turn-based. Players read, decide, and choose, with no time pressure by default. Vary the form of the challenges so the game is not a string of four-option questions, and make the game world visibly react to every choice.');
+    if (t && t.mode === 'action') out.push(`${t.name} is normally a real-time game. Build a turn-based adaptation: keep its theme and rules, but let the player take each move without the clock running.`);
+  } else if (lv === 'hands') {
+    out.push('Interaction level: hands-on. The player answers by doing, not by picking from a list. Every challenge uses direct manipulation that suits the content: dragging pieces into place, drawing connections, assembling something from parts, adjusting sliders or dials and watching the result, clicking the relevant spot in a diagram, document, or scene, or typing a short value or command.');
+    out.push('At most one challenge in five may be a plain multiple-choice question, and none may be a row of A to D buttons.');
+    out.push('The game world must visibly respond to each move: things snap together, light up, run, break, or move. A correct solution should look like it works, and a wrong one should fail in a way that teaches.');
+    out.push('Use pointer events so that mouse and touch both work, and give every manipulation a keyboard path (Tab and Enter to pick up and place, arrow keys to move or adjust).');
+    if (t && t.mode === 'action') out.push(`${t.name} is normally a real-time game. Build it without time pressure: the player positions or chooses, then commits each move.`);
+  } else {
+    out.push('Interaction level: action (advanced). Build a real-time game drawn on a <canvas>, with a game loop that uses requestAnimationFrame, scales movement by elapsed time, and pauses when the player presses Pause or the tab is hidden.');
+    if (t && t.mode !== 'action') out.push(`Give ${t.name} a real-time form that keeps its core idea.`);
+    out.push('The course content must be what the player acts on: everything caught, steered into, stopped, or built is a content decision, with right and wrong targets drawn from the content data. Knowing the content must matter more than reflexes.');
+    out.push('Keep it readable in motion: labels on moving objects are three words or fewer, longer scenarios appear in a briefing while the action is paused, speed starts slow and rises gradually, and nothing ever requires reading a sentence while dodging.');
+    out.push('Controls: arrow keys or WASD plus the space bar, and on-screen touch buttons or drag on phones and tablets. Teach the controls on a short practice level before scoring starts, and keep a Pause button visible.');
+    out.push('After each round or wave, list what the player got right and wrong with the reasons, because there is no time to read explanations during play.');
+    out.push('Accessible mode (required): the start screen offers a turn-based mode that covers exactly the same content with no time pressure and with full keyboard and screen-reader support. It earns the same score and completion credit, and it is the default when the device asks for reduced motion.');
+    out.push('Build in this order so that the result works: the content data block, then the turn-based mode, then the action mode. Before finishing, walk through start, play, win, lose, pause, and restart in both modes and fix anything that breaks.');
+  }
+  if (lv !== 'turn' && /Whole class/.test(state.players)) out.push('On the shared screen, the teams direct the moves and the person at the keyboard or touch screen carries them out. Do not reduce the game to recording each team\'s letter choice.');
+  if (g.juice) out.push('Animated feedback: score pops, short bursts, smooth transitions between screens, and a visible reaction in the game world to every move. Keep each effect under half a second and turn all of it off in reduced-motion mode.');
+  if (g.combos) out.push('A streak multiplier that grows with consecutive correct moves, resets gently on a miss, and is always shown on screen.');
+  if (g.levels) out.push('At least three levels, each adding a new twist or harder content, with a short summary screen between levels.');
+  if (g.lives) out.push('Lives or a health bar in place of a simple miss count. ' + (g.lowstakes ? 'Running out restarts the current level only, never the whole game.' : 'When they run out, show the review of missed concepts and offer another try.'));
+  if (g.powerups) out.push('Two or three power-ups earned by correct moves (for example a hint, a shield, a slow-down, or a double-score turn), never by luck alone.');
+  if (g.boss) out.push('A final boss round that combines the hardest content from the whole game into one multi-step challenge.');
+  if (g.opponent || (t && t.id === 'versus')) out.push('A computer-controlled opponent with easy, medium, and hard settings, so that a solo player has someone to beat. At the lower settings it makes plausible mistakes.');
+  return out.map(x => '• ' + x).join('\n');
+}
+
 function colorLine() {
   const p = PALETTES.find(x => x.id === state.color) || PALETTES[0];
   if (p.id === 'model') return 'Color scheme: choose a palette that fits the subject and the visual style, and state the hex values you used.';
@@ -4133,9 +4248,12 @@ function buildLook() {
     `Tone: ${state.tone}.`,
     colorLine(),
     'Give the game a clear visual identity that fits the subject and suits the players. Use readable type, an uncluttered layout, and satisfying feedback when players succeed or make a mistake.',
-    state.toggles.clips
-      ? 'Draw everything with HTML, CSS, inline SVG, or emoji. Do not link to image or font files; the only outside files allowed are the instructor audio clips described under Audio.'
-      : 'Draw everything with HTML, CSS, inline SVG, or emoji. Do not link to image, font, or audio files.'
+    (state.interaction === 'action'
+      ? 'Draw the action on a <canvas>, and the menus and text screens with HTML and CSS, using shapes, inline SVG, or emoji for art.'
+      : 'Draw everything with HTML, CSS, inline SVG, or emoji.') +
+    (state.toggles.clips
+      ? ' Do not link to image or font files; the only outside files allowed are the instructor audio clips described under Audio.'
+      : ' Do not link to image, font, or audio files.')
   ];
   if (state.theme.trim()) lines.push(`Theme, story, or scenario: ${state.theme.trim()}`);
   return lines.join('\n');
@@ -4144,11 +4262,18 @@ function buildLook() {
 function buildFeatures() {
   const g = state.toggles, out = [];
   out.push('Clear on-screen instructions, a start screen, and a way to restart at any time.');
-  if (g.feedback) out.push('After every answer, show whether it was right and a one- or two-sentence explanation of why, written to teach rather than to score.');
+  const lv = state.interaction;
+  if (g.feedback) out.push(lv === 'action'
+    ? 'Give instant right-or-wrong feedback on every item, and collect the one- or two-sentence explanations for the review after each round (in the turn-based mode, show them after every challenge).'
+    : lv === 'hands'
+      ? 'After every challenge or attempt, show what happened and a one- or two-sentence explanation of why, written to teach rather than to score.'
+      : 'After every answer, show whether it was right and a one- or two-sentence explanation of why, written to teach rather than to score.');
   if (g.score) out.push('A scoring system with a running total that is always visible.');
   if (g.summary) out.push('An end screen that shows how the player did and lists the concepts they missed, with the correct answers, so they know what to study.');
   if (g.hints) out.push('A hint system that gives a gentle nudge first and a stronger hint second, at a small cost in points.');
-  if (g.shuffle) out.push('Write more questions than one play-through needs and draw a random set each time, shuffling answer order, so that replaying is worthwhile.');
+  if (g.shuffle) out.push(lv === 'turn'
+    ? 'Write more questions than one play-through needs and draw a random set each time, shuffling answer order, so that replaying is worthwhile.'
+    : 'Write more challenges than one play-through needs and draw a random set each time, so that replaying is worthwhile.');
   if (g.timer) out.push(g.untimed ? 'A visible countdown timer, with the untimed mode described under Accessibility.' : 'A visible countdown timer.');
   if (g.leaderboard) out.push('A high-score list saved in the browser on this device, with a button to clear it. Ask for initials only, never a full name.');
   if (g.progress) out.push('Save progress in the browser so a player can close the page and resume later, with a "start over" option.');
@@ -4156,7 +4281,10 @@ function buildFeatures() {
   if (g.teacher) out.push('An instructor view, opened from a small link on the start screen, with the full answer key, the learning objective, and three debrief questions.');
   if (g.print) out.push('A print-friendly version (a print stylesheet or a "print" button) so the same content can be played on paper in a classroom without devices.');
   if (g.mobile) out.push('Touch-friendly controls and a layout that works from a phone to a desktop. Anything that uses drag-and-drop must also work by tapping.');
-  if (g.bank) out.push('Put all questions, answers, and explanations in one clearly commented data block at the top of the script, with a short "how to edit" comment, so an instructor can change the content without touching the game logic.');
+  if (g.bank) out.push((lv === 'turn'
+    ? 'Put all questions, answers, and explanations'
+    : 'Put all content (items, correct placements or values, decoys, and explanations)') +
+    ' in one clearly commented data block at the top of the script, with a short "how to edit" comment, so an instructor can change the content without touching the game logic.');
   return out.map(x => '• ' + x).join('\n');
 }
 
@@ -4193,6 +4321,7 @@ function buildAccess() {
   const ada = ['keyboard', 'screenreader', 'contrast', 'motion', 'untimed', 'captions', 'textsize', 'dyslexia'];
   if (!out.length) return 'No specific accessibility requirements were selected. As a baseline, still use semantic HTML, readable contrast, and controls that work from the keyboard.';
   const head = ada.every(k => g[k]) ? 'Meet full ADA / WCAG 2.1 AA accessibility standards, specifically:' : 'Build in these accessibility requirements:';
+  if (state.interaction === 'action') out.unshift('These requirements apply in full to the turn-based mode. The action mode must still be playable from the keyboard, meet the contrast rules, and pause on demand.');
   return head + '\n' + out.map(x => '• ' + x).join('\n');
 }
 
@@ -4204,7 +4333,7 @@ function buildRigor() {
     D.rules.forEach(rule => out.push(rule.replace(/\.?$/, '.')));
   }
   if (g.aligned) out.push('Every challenge must practice the learning objective or the listed scope. Leave out trivia that is only loosely related.');
-  if (g.misconceptions) out.push('Build wrong answers from mistakes students really make, and use the feedback to correct that thinking' + (D.misc.length ? '. Common misconceptions in this discipline include: ' + D.misc.join('; ') + '.' : '.'));
+  if (g.misconceptions) out.push((state.interaction === 'turn' ? 'Build wrong answers' : 'Build the wrong options, decoys, and traps') + ' from mistakes students really make, and use the feedback to correct that thinking' + (D.misc.length ? '. Common misconceptions in this discipline include: ' + D.misc.join('; ') + '.' : '.'));
   if (g.application) out.push('Favor application over recall: put most challenges in a short realistic scenario that requires using the concept, not just naming it.');
   if (g.lowstakes) out.push('Keep the stakes low: a mistake never ends the game or loses earned progress, and the player can retry right away.');
   if (g.citations) out.push('Include a credits or sources screen that lists the references an instructor could use to verify the content. Cite only real, well-known sources, and say plainly where a fact should be checked against the course textbook.');
@@ -4220,7 +4349,10 @@ function buildTechnical() {
   out.push('Fully responsive from a phone to a desktop or projector.');
   out.push('Wrap any use of browser storage in try/catch and keep the game fully playable when storage is unavailable.');
   if (g.lmsSafe || /LMS/.test(state.setting)) out.push('Make it safe to embed in an LMS page inside an iframe: attach all events with addEventListener (no inline onclick attributes), never call alert, confirm, or prompt, do not navigate the frame or open pop-ups, and size the layout to the frame rather than to the full screen.');
-  out.push('Handle every game state without errors: start, play, a wrong answer, the last question, the results screen, and restart.');
+  out.push(state.interaction === 'turn'
+    ? 'Handle every game state without errors: start, play, a wrong answer, the last question, the results screen, and restart.'
+    : 'Handle every game state without errors: start, play, a wrong move, the last challenge, the results screen, and restart.');
+  if (state.interaction === 'action') out.push('Size the canvas to its container, redraw on resize, and keep the frame rate steady on a phone.');
   out.push('Comment the code clearly so an instructor or a student could read and modify it afterward.');
   return out.map(x => '• ' + x).join('\n');
 }
@@ -4273,6 +4405,7 @@ function promptBlocks() {
   if (sc) blocks.push(['Lesson Content Scope', sc]);
   blocks.push(['Content', buildContent(topic, subject, grade, state.objective.trim())]);
   blocks.push(['Game Design', buildGameDesign(t)]);
+  blocks.push(['Interaction & Game Feel', buildInteraction(t)]);
   blocks.push(['Look & Feel', buildLook()]);
   blocks.push(['Game Features', buildFeatures()]);
   const au = buildAudio();
@@ -4735,7 +4868,7 @@ function wireInputs() {
   $('theme').addEventListener('input', e => { state.theme = e.target.value; updatePrompt(); });
   $('extra').addEventListener('input', e => { state.extra = e.target.value; updatePrompt(); });
 
-  ['players', 'time', 'difficulty', 'setting', 'style', 'tone'].forEach(id => {
+  ['players', 'time', 'difficulty', 'setting', 'interaction', 'style', 'tone'].forEach(id => {
     $(id).value = state[id];
     $(id).addEventListener('change', e => { state[id] = e.target.value; updatePrompt(); });
   });
@@ -4929,7 +5062,7 @@ function reconcilePlayers() {
 ============================================================ */
 const STATE_KEY = 'game-prompt-studio-state-v1';
 const SET_KEYS = ['selected', 'expanded', 'personas'];
-const SELECT_IDS = ['players', 'time', 'difficulty', 'setting', 'style', 'tone'];
+const SELECT_IDS = ['players', 'time', 'difficulty', 'setting', 'interaction', 'style', 'tone'];
 const COLOR_INPUTS = [['ccPrimary', 'primary'], ['ccSecondary', 'secondary'], ['ccBg', 'bg'], ['ccAccent', 'accent']];
 
 function snapshot() {
@@ -5026,6 +5159,8 @@ function syncControls() {
   renderWhenChips();
   renderSwatches();
   renderCompact();
+  lastTypeForLevel = state.gameType;
+  renderInteraction();
   lastTypeChecked = state.gameType;
   lastPlayersChecked = state.players;
 }
@@ -5041,53 +5176,174 @@ function renderCompact() {
 }
 
 /* ============================================================
-   Examples: complete setups for a quick start or a live demo
+   Interaction level
+   Some game types only make sense hands-on or in real time. Choosing
+   one raises the level once and says so; the instructor can lower it.
 ============================================================ */
+let lastTypeForLevel = null;
+
+function renderInteraction(msg) {
+  $('actionWarn').hidden = state.interaction !== 'action';
+  const t = GAME_TYPES.find(x => x.id === state.gameType);
+  const note = $('interactionNote');
+  let text = msg || '';
+  if (!text && t && t.mode && LEVEL_RANK[state.interaction] < LEVEL_RANK[t.mode]) {
+    text = `${t.name} is normally ${t.mode === 'action' ? 'a real-time game' : 'played hands-on'}. At ${LEVEL_NAME[state.interaction]}, the prompt asks the AI for a slower adaptation that keeps the theme and rules.`;
+  }
+  note.textContent = text;
+  note.hidden = !text;
+}
+
+function reconcileInteraction() {
+  const t = GAME_TYPES.find(x => x.id === state.gameType);
+  let msg = '';
+  if (state.gameType !== lastTypeForLevel && t && t.mode && t.mode !== 'turn' && LEVEL_RANK[state.interaction] < LEVEL_RANK[t.mode]) {
+    state.interaction = t.mode;
+    $('interaction').value = t.mode;
+    msg = `${t.name} is ${t.mode === 'action' ? 'a real-time game' : 'a hands-on game'}, so Interaction was set to "${LEVEL_NAME[t.mode]}". You can lower it for a slower adaptation.`;
+    showToast(`Interaction set to ${LEVEL_NAME[t.mode]}`);
+  }
+  lastTypeForLevel = state.gameType;
+  renderInteraction(msg);
+}
+
+/* ============================================================
+   Examples: complete setups for a quick start or a live demo.
+   Another page can open one with ?example=ID.
+============================================================ */
+const P1 = 'Solo (1 player)', P2 = 'Pairs (2 players, one device)';
+const D_BEG = 'Beginner — first exposure to the content', D_INT = 'Intermediate — practice after instruction',
+      D_ADV = 'Advanced — exam-level application', D_MIX = 'Mixed — starts easy and ramps up', D_ADAPT = 'Adaptive — adjusts to how the player is doing';
+const S_ANY = 'Any device (phone, tablet, or laptop)', S_PROJ = 'Classroom projector, instructor at the keyboard',
+      S_PHONE = "Students' own phones", S_LAB = 'Computer lab or laptops';
+const ST_CLEAN = 'Clean and modern (flat shapes, generous spacing)', ST_RETRO = 'Retro arcade (pixel art, chunky type)',
+      ST_TABLE = 'Tabletop (cards, boards, wooden tokens)', ST_HUD = 'Control room / HUD (panels, gauges, status lights)',
+      ST_NOTE = 'Hand-drawn notebook (sketches, marker, graph paper)', ST_SIM = 'Professional simulator (realistic workplace screens)';
+const T_PLAY = 'Playful / engaging', T_FRIEND = 'Friendly / approachable', T_PRO = 'Professional / workplace-realistic',
+      T_ENERGY = 'High-energy / competitive', T_CALM = 'Calm / low-pressure', T_MYST = 'Mysterious / suspenseful';
+const BASE_PANEL = ['sme', 'id', 'game', 'gfx', 'web'];
+
+const EXAMPLE_GROUPS = ['Technology & cybersecurity', 'Science, math & engineering', 'Health', 'Business & hospitality', 'Humanities & social science', 'Trades & any course'];
 const EXAMPLES = [
-  {
-    label: 'Phishing or legitimate? (whole room, projector)',
+  { id: 'phishing', group: 0, label: 'Phishing or legitimate? Whole room, projector',
     topic: 'Phishing: spotting a fake email', subject: 'Cybersecurity',
     objective: 'Distinguish legitimate email from phishing attempts by identifying at least four warning signs.',
-    gameType: 'liveguess', players: WHOLE_CLASS, time: '10 minutes',
-    difficulty: 'Mixed — starts easy and ramps up', setting: 'Classroom projector, instructor at the keyboard',
-    when: 'Warm-up', tone: 'Playful / engaging', style: 'Clean and modern (flat shapes, generous spacing)',
-    toggles: { sound: true, teacher: true }, personas: ['sme', 'id', 'game', 'gfx', 'web', 'facil']
-  },
-  {
-    label: "Ohm's law sandbox (one player, any device)",
+    gameType: 'liveguess', interaction: 'hands', players: WHOLE_CLASS, time: '10 minutes', difficulty: D_MIX, setting: S_PROJ,
+    when: 'Warm-up', tone: T_PLAY, style: ST_CLEAN, toggles: { sound: true, teacher: true }, personas: BASE_PANEL.concat('facil'),
+    extra: 'Show each message as a realistic email. Before a team votes, it must click the parts of the email that look suspicious.' },
+  { id: 'exam3', group: 0, label: 'Security+ Exam 3 review: four lessons combined, escape room',
+    course: { discipline: '__packs', course: 'secplus', lessonSet: [8, 9, 10, 11] },
+    objective: 'Apply the incident response, vulnerability management, governance, and risk concepts from Lessons 9 to 12 to exam-style scenarios.',
+    gameType: 'escape', interaction: 'hands', players: P2, time: '20–30 minutes', difficulty: D_ADV, setting: S_LAB,
+    when: 'Exam review', tone: T_MYST, style: ST_HUD, toggles: { levels: true, boss: true, hints: true, timer: true },
+    personas: BASE_PANEL.concat('assess', 'story'),
+    theme: 'The security operations center is locked down after an incident. Each room is a different lesson, and the last door needs all four.',
+    extra: 'Every lock is opened by doing something: reorder the incident response steps, drag controls onto a risk register, click the flaw in a policy excerpt, match findings to severity. No lock is a multiple-choice question.' },
+  { id: 'linux', group: 0, label: 'Linux file permissions: build the command and run it',
+    topic: 'Linux file permissions with chmod and chown', subject: 'Computer Science / Networking',
+    objective: 'Construct chmod and chown commands that give a file or directory the permissions a scenario calls for.',
+    gameType: 'builder', interaction: 'hands', players: P1, time: '15 minutes', difficulty: D_INT, setting: S_LAB,
+    when: 'Practice after a lesson', tone: T_PRO, style: ST_SIM, toggles: { combos: true, levels: true, hints: true, application: true },
+    personas: BASE_PANEL.concat('industry'),
+    theme: 'A day on the help desk: tickets arrive from users who cannot open, edit, or run a file.',
+    extra: 'Show a simulated terminal and the ls -l output before and after each command, so the player sees the permission bits change.' },
+  { id: 'osi', group: 0, label: 'OSI model: catch and sort (action, advanced)',
+    topic: 'The OSI model: which layer does it belong to?', subject: 'Computer Science / Networking',
+    objective: 'Classify common protocols, devices, and data units by OSI layer.',
+    gameType: 'catch', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_ENERGY, style: ST_RETRO, toggles: { sound: true, combos: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('ada'),
+    extra: 'Start with three bins (Physical and Data Link, Network and Transport, Session to Application) and split them into more layers on later levels.' },
+
+  { id: 'ohms', group: 1, label: "Ohm's law: sandbox with live meters",
     topic: "Ohm's law in a series circuit", subject: 'Engineering / Electronics',
     objective: "Calculate voltage, current, and resistance in a series circuit using Ohm's law, and predict how changing one value affects the others.",
-    gameType: 'sandbox', players: 'Solo (1 player)', time: '15 minutes',
-    difficulty: 'Intermediate — practice after instruction', setting: 'Any device (phone, tablet, or laptop)',
-    when: 'Practice after a lesson', tone: 'Friendly / approachable', style: 'Control room / HUD (panels, gauges, status lights)',
-    toggles: { hints: true, application: true }, personas: ['sme', 'id', 'game', 'gfx', 'web']
-  },
-  {
-    label: 'Medical terminology match (phones, read-aloud)',
+    gameType: 'sandbox', interaction: 'hands', players: P1, time: '15 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_FRIEND, style: ST_HUD, toggles: { hints: true, application: true }, personas: BASE_PANEL },
+  { id: 'projectile', group: 1, label: 'Projectile motion: aim and launch',
+    topic: 'Projectile motion: launch angle, speed, and range', subject: 'Physical Sciences',
+    objective: 'Predict the range and maximum height of a projectile from its launch speed and angle.',
+    gameType: 'launcher', interaction: 'hands', players: P2, time: '15 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_PLAY, style: ST_NOTE, toggles: { levels: true, hints: true, application: true }, personas: BASE_PANEL.concat('learnsci'),
+    extra: 'Before each launch the player types a predicted landing distance. Score the prediction as well as the hit. Later levels add a raised platform and a wall to clear.' },
+  { id: 'algebra', group: 1, label: 'One-step equations: lane runner (action, advanced)',
+    topic: 'Solving one-step linear equations', subject: 'Mathematics',
+    objective: 'Solve one-step linear equations using inverse operations.',
+    gameType: 'runner', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_ADAPT, setting: S_PHONE,
+    when: 'Homework', tone: T_PLAY, style: ST_RETRO, toggles: { combos: true, levels: true, lives: true, lowstakes: true },
+    personas: BASE_PANEL.concat('novice'), grade: 'Developmental / Foundational Course' },
+  { id: 'cell', group: 1, label: 'Animal cell: label the diagram',
+    topic: 'Organelles of an animal cell and what they do', subject: 'Biological Sciences',
+    objective: 'Identify the major organelles of an animal cell and match each to its function.',
+    gameType: 'label', interaction: 'hands', players: P1, time: '10 minutes', difficulty: D_BEG, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_FRIEND, style: ST_NOTE, toggles: { hints: true, lowstakes: true, progress: true }, personas: BASE_PANEL.concat('ada') },
+
+  { id: 'medterm', group: 2, label: 'Medical terminology: matching with read-aloud',
     topic: 'Medical terminology: prefixes, roots, and suffixes', subject: 'Health / Medical',
     objective: 'Define common medical prefixes, roots, and suffixes and combine them to interpret unfamiliar terms.',
-    gameType: 'matching', players: 'Solo (1 player)', time: '5 minutes',
-    difficulty: 'Beginner — first exposure to the content', setting: "Students' own phones",
-    when: 'Homework', tone: 'Friendly / approachable', style: 'Clean and modern (flat shapes, generous spacing)',
-    toggles: { narration: true, lowstakes: true }, personas: ['sme', 'id', 'game', 'gfx', 'web', 'plain']
-  }
-];
-let exampleIdx = -1;
+    gameType: 'matching', interaction: 'hands', players: P1, time: '5 minutes', difficulty: D_BEG, setting: S_PHONE,
+    when: 'Homework', tone: T_FRIEND, style: ST_CLEAN, toggles: { narration: true, lowstakes: true }, personas: BASE_PANEL.concat('plain') },
+  { id: 'heart', group: 2, label: 'Blood flow through the heart: maze explorer',
+    topic: 'The path of blood through the heart and lungs', subject: 'Health / Medical',
+    objective: 'Trace the path of blood through the chambers, valves, and vessels of the heart in the correct order.',
+    gameType: 'maze', interaction: 'hands', players: P1, time: '10 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_CALM, style: ST_CLEAN, toggles: { hints: true, progress: true, lowstakes: true }, personas: BASE_PANEL.concat('learnsci'),
+    theme: 'The player is a red blood cell that has just arrived from the body and needs to pick up oxygen and get back out.' },
 
-function loadExample() {
-  exampleIdx = (exampleIdx + 1) % EXAMPLES.length;
-  const ex = EXAMPLES[exampleIdx];
-  const WHEN = {};
-  $('whenChips').querySelectorAll('.chip').forEach(c => { WHEN[c.textContent.trim()] = c.dataset.val; });
-  /* Start from a clean setup so every example loads the same way each time. */
-  const keepModel = state.model, keepCompact = state.compact;
-  adoptState(DEFAULT_STATE);
-  adoptCourse({});
-  state.model = keepModel; state.compact = keepCompact;
-  ['topic', 'subject', 'objective', 'gameType', 'players', 'time', 'difficulty', 'setting', 'tone', 'style'].forEach(k => { state[k] = ex[k]; });
-  state.when = WHEN[ex.when] || '';
-  Object.assign(state.toggles, ex.toggles);
-  state.personas = new Set(ex.personas);
+  { id: 'coffee', group: 3, label: 'Coffee cart: pricing and break-even tycoon',
+    topic: 'Pricing, costs, and break-even for a small business', subject: 'Economics / Business',
+    objective: 'Calculate a break-even point and explain how price, fixed costs, and variable costs change it.',
+    gameType: 'tycoon', interaction: 'hands', players: P2, time: '20–30 minutes', difficulty: D_INT, setting: S_LAB,
+    when: 'Practice after a lesson', tone: T_PLAY, style: ST_TABLE, toggles: { levels: true, opponent: true, application: true }, personas: BASE_PANEL.concat('industry'),
+    extra: 'Give the player sliders for price, staffing, and supplies. Draw the break-even chart live and animate each day of customers.' },
+  { id: 'accounting', group: 3, label: 'Debits and credits: strategy board versus the computer',
+    topic: 'Debits and credits: recording common transactions', subject: 'Economics / Business',
+    objective: 'Record common business transactions as journal entries with the correct accounts debited and credited.',
+    gameType: 'versus', interaction: 'hands', players: P1, time: '15 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Exam review', tone: T_ENERGY, style: ST_TABLE, toggles: { opponent: true, combos: true }, personas: BASE_PANEL.concat('assess'),
+    extra: 'To claim a tile, the player builds the journal entry by dragging account names into the debit and credit columns.' },
+  { id: 'guest', group: 3, label: 'The unhappy guest: branching service scenario (turn-based)',
+    topic: 'Service recovery: handling a guest complaint', subject: 'Hospitality / Culinary',
+    objective: 'Apply the steps of service recovery to resolve a guest complaint.',
+    gameType: 'branching', interaction: 'turn', players: P1, time: '10 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_PRO, style: ST_SIM, toggles: { application: true, lowstakes: true }, personas: BASE_PANEL.concat('story', 'industry'),
+    extra: "Show a guest satisfaction meter and the guest's face, and change both after every choice." },
+
+  { id: 'thesis', group: 4, label: 'Thesis statements: spot and fix the weak one',
+    topic: 'Writing a strong thesis statement', subject: 'Language Arts / Composition',
+    objective: 'Revise a weak thesis statement so that it is specific, arguable, and supportable.',
+    gameType: 'spoterror', interaction: 'hands', players: P1, time: '10 minutes', difficulty: D_INT, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_FRIEND, style: ST_NOTE, toggles: { hints: true, lowstakes: true }, personas: BASE_PANEL.concat('plain'),
+    extra: 'The player clicks the weak part of the sentence, then rebuilds it by dragging in a stronger phrase.' },
+  { id: 'civilrights', group: 4, label: 'Civil Rights Movement: put the events in order',
+    topic: 'Key events of the Civil Rights Movement, 1954 to 1968', subject: 'History / Social Studies',
+    objective: 'Sequence major events of the Civil Rights Movement and explain how one led to another.',
+    gameType: 'order', interaction: 'hands', players: 'Small team (3–4, one device)', time: '15 minutes', difficulty: D_INT, setting: S_LAB,
+    when: 'Practice after a lesson', tone: T_CALM, style: ST_CLEAN, toggles: { citations: true }, personas: BASE_PANEL.concat('factcheck', 'culture') },
+  { id: 'psych', group: 4, label: 'Reinforcement or punishment? Catch and sort (action, advanced)',
+    topic: 'Operant conditioning: reinforcement and punishment', subject: 'History / Social Studies',
+    objective: 'Classify everyday examples as positive reinforcement, negative reinforcement, positive punishment, or negative punishment.',
+    gameType: 'catch', interaction: 'action', players: P1, time: '5 minutes', difficulty: D_MIX, setting: S_ANY,
+    when: 'Exam review', tone: T_PLAY, style: ST_CLEAN, toggles: { combos: true, levels: true, lives: true, lowstakes: true }, personas: BASE_PANEL.concat('ada'),
+    extra: 'Each falling item is a two- or three-word tag for a scenario that is read in full on a paused briefing card first.' },
+
+  { id: 'hvac', group: 5, label: 'HVAC no-cool call: diagnose the fault',
+    topic: 'Troubleshooting a residential air conditioner that will not cool', subject: 'Manufacturing / Skilled Trades',
+    objective: 'Follow a logical troubleshooting sequence to find the cause of a no-cool complaint.',
+    gameType: 'diagnose', interaction: 'hands', players: P2, time: '15 minutes', difficulty: D_ADV, setting: S_ANY,
+    when: 'Practice after a lesson', tone: T_PRO, style: ST_SIM, toggles: { application: true, hints: true }, personas: BASE_PANEL.concat('industry', 'safety'),
+    extra: 'The player picks a tool, then clicks the part of the system to test, and reads the meter. Each test costs time on the service call.' },
+  { id: 'syllabus', group: 5, label: 'Find it in the syllabus: first-week scavenger hunt',
+    topic: 'Course syllabus and policies', subject: 'Workforce / Career Tech',
+    objective: 'Locate key course policies, due dates, and support resources in the syllabus.',
+    gameType: 'scavenger', interaction: 'hands', players: P2, time: '10 minutes', difficulty: D_BEG, setting: S_ANY,
+    when: 'Icebreaker', tone: T_PLAY, style: ST_CLEAN, toggles: { lowstakes: true, progress: true }, personas: BASE_PANEL.concat('plain'),
+    extra: 'I will paste my syllabus text below this prompt. Build the hunt from that text only.' }
+];
+
+let exampleUndo = null;
+
+function refreshAll() {
   renderCourseMeta();
   renderLesson();
   renderPersonas();
@@ -5096,9 +5352,63 @@ function loadExample() {
   syncControls();
   $('playersNote').hidden = true;
   updatePrompt();
-  showToast('Example loaded. Click again for another.');
-  $('exampleNote').textContent = `Example ${exampleIdx + 1} of ${EXAMPLES.length}: ${ex.label}. Change anything you like, or click again for the next one.`;
+}
+
+function loadExampleById(id) {
+  const ex = EXAMPLES.find(x => x.id === id);
+  if (!ex) return false;
+  exampleUndo = snapshot();
+  const WHEN = {};
+  $('whenChips').querySelectorAll('.chip').forEach(c => { WHEN[c.textContent.trim()] = c.dataset.val; });
+  /* Start from a clean setup so every example loads the same way each time. */
+  const keepModel = state.model, keepCompact = state.compact;
+  adoptState(DEFAULT_STATE);
+  adoptCourse(ex.course ? Object.assign({ lessonSetCourse: ex.course.course }, ex.course) : {});
+  state.model = keepModel; state.compact = keepCompact;
+  if (ex.course) onLessonChosen();
+  ['topic', 'subject', 'objective', 'grade', 'gameType', 'interaction', 'players', 'time', 'difficulty', 'setting', 'tone', 'style', 'theme', 'extra']
+    .forEach(k => { if (ex[k] !== undefined) state[k] = ex[k]; });
+  state.when = WHEN[ex.when] || '';
+  Object.assign(state.toggles, ex.toggles);
+  state.personas = new Set(ex.personas);
+  refreshAll();
+  $('exampleSelect').value = id;
+  $('exampleUndo').hidden = false;
+  $('exampleNote').textContent = `Example loaded: ${ex.label}. Change anything you like; the prompt updates as you go.`;
   $('exampleNote').hidden = false;
+  showToast('Example loaded');
+  return true;
+}
+
+function undoExample() {
+  if (!exampleUndo) return;
+  const s = exampleUndo; exampleUndo = null;
+  adoptState(DEFAULT_STATE);
+  adoptState(s);
+  adoptCourse(s);
+  refreshAll();
+  $('exampleSelect').value = '';
+  $('exampleUndo').hidden = true;
+  $('exampleNote').textContent = 'Your earlier setup is back.';
+  showToast('Example undone');
+  $('exampleSelect').focus();
+}
+
+function populateExamples() {
+  const sel = $('exampleSelect');
+  sel.innerHTML = `<option value="">Load an example… (${EXAMPLES.length})</option>` + EXAMPLE_GROUPS.map((g, i) =>
+    `<optgroup label="${escapeHTML(g)}">` + EXAMPLES.filter(x => x.group === i).map(x => `<option value="${x.id}">${escapeHTML(x.label)}</option>`).join('') + '</optgroup>').join('');
+}
+
+/* ?example=ID opens a setup straight from a link on another page. */
+function exampleFromLink() {
+  let id = '';
+  try { id = new URLSearchParams(location.search).get('example') || ''; } catch (e) {}
+  if (!id) return false;
+  const ok = loadExampleById(id);
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  if (ok) { exampleUndo = null; $('exampleUndo').hidden = true; }
+  return ok;
 }
 
 /* ============================================================
@@ -5111,6 +5421,7 @@ function syncPromptBar() {
 }
 
 function updatePrompt() {
+  reconcileInteraction();
   reconcilePlayers();
   renderPrompt();
   syncPromptBar();
@@ -5118,7 +5429,12 @@ function updatePrompt() {
 }
 
 function wireExtras() {
-  $('exampleBtn').addEventListener('click', loadExample);
+  populateExamples();
+  $('exampleSelect').addEventListener('change', ev => { if (ev.target.value) loadExampleById(ev.target.value); });
+  $('exampleUndo').addEventListener('click', undoExample);
+  const FEEL = [...document.querySelectorAll('.toggle[data-feel]')].map(t => t.dataset.toggle);
+  $('feelArcade').addEventListener('click', () => { FEEL.forEach(k => setToggle(k, k !== 'opponent')); updatePrompt(); showToast('Arcade feel switched on'); });
+  $('feelNone').addEventListener('click', () => { FEEL.forEach(k => setToggle(k, false)); updatePrompt(); showToast('Game feel switched off'); });
   $('compactBtn').addEventListener('click', () => { state.compact = !state.compact; renderCompact(); updatePrompt(); });
   wireMulti();
   $('barCopy').addEventListener('click', () => $('copyBtn').click());
@@ -5337,6 +5653,7 @@ function showToast(msg) {
   syncControls();
   renderFitNote();
   updatePrompt();
+  if (exampleFromLink()) restored = false;
   if (restored) showToast('Picked up where you left off');
 })();
 </script>
