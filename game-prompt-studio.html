@@ -840,6 +840,17 @@
   .builder-column, .presets, .field, .field-grid { min-width: 0; }
   .field select { min-width: 0; max-width: 100%; }
   @media (max-width: 600px) { .example-select { flex: 1 1 100%; width: 100%; max-width: 100%; } }
+  .mode-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .mode-btn { min-height: 40px; padding: 6px 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .04em; cursor: pointer; border-radius: 4px; }
+  .mode-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .mode-hint { font-size: 13px; color: var(--ink-soft); flex: 1 1 240px; }
+  .more-set { border-left: 4px solid var(--accent); padding-left: 10px; }
+  .link-btn { background: none; border: 0; padding: 0 2px; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 24px; }
+  .picked-type { font-size: 14px; margin: 12px 0 6px; color: var(--ink); }
+  .show-all-row { margin: 8px 0 12px; }
+  body.simple .full-only { display: none !important; }
+  body:not(.simple) .simple-only { display: none !important; }
+  body.simple:not(.all-types) #typeGrid { display: none; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .advanced-warn { border: 1.5px solid var(--accent); border-left-width: 6px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; color: var(--ink); background: var(--paper); border-radius: 4px; }
   .advanced-warn[hidden] { display: none; }
@@ -876,7 +887,7 @@
       <div class="subtitle">Compose a detailed prompt that has an AI assistant build a playable, single-file learning game for any course, from transfer classes to workforce training.</div>
     </div>
     <div class="masthead-actions">
-      <span class="pill">v1.8</span>
+      <span class="pill">v1.9</span>
       <button class="pill" id="themeBtn" type="button">Dark mode</button>
       <span class="pill accent">For educators</span>
     </div>
@@ -886,6 +897,15 @@
 <main class="canvas" id="main" tabindex="-1">
   <div class="builder-column">
 
+    <!-- View: Simple shows the few choices that matter most; Full shows everything -->
+    <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+      <span class="preset-label" id="modeLabel">View →</span>
+      <button type="button" class="mode-btn" id="modeSimple" aria-pressed="true">Simple</button>
+      <button type="button" class="mode-btn" id="modeFull" aria-pressed="false">Full</button>
+      <span class="mode-hint" id="modeHint"></span>
+    </div>
+    <p class="group-note more-set" id="moreSet" role="status" hidden></p>
+
     <!-- Presets -->
     <div class="presets">
       <span class="preset-label">New here? →</span>
@@ -893,18 +913,18 @@
       <select class="example-select" id="exampleSelect"><option value="">Load an example…</option></select>
       <button class="preset-btn example-undo" id="exampleUndo" type="button" hidden>Undo example</button>
       <button class="preset-btn start-over" id="startOverBtn" type="button">Start over</button>
-      <span class="preset-break" aria-hidden="true"></span>
-      <span class="preset-label">Quick start →</span>
-      <button class="preset-btn" data-preset="warmup">Lecture Warm-Up</button>
-      <button class="preset-btn" data-preset="review">Exam Review</button>
-      <button class="preset-btn" data-preset="skills">Skills Practice</button>
-      <button class="preset-btn" data-preset="case">Case Scenario</button>
-      <span class="preset-break" aria-hidden="true"></span>
-      <span class="preset-label">Played on →</span>
-      <button class="preset-btn" data-preset="projector">Projector, Whole Room</button>
-      <button class="preset-btn" data-preset="phones">Student Phones</button>
-      <button class="preset-btn" data-preset="lms">LMS Page</button>
-      <button class="preset-btn" data-preset="lab">Computer Lab</button>
+      <span class="preset-break full-only" aria-hidden="true"></span>
+      <span class="preset-label full-only">Quick start →</span>
+      <button class="preset-btn full-only" data-preset="warmup">Lecture Warm-Up</button>
+      <button class="preset-btn full-only" data-preset="review">Exam Review</button>
+      <button class="preset-btn full-only" data-preset="skills">Skills Practice</button>
+      <button class="preset-btn full-only" data-preset="case">Case Scenario</button>
+      <span class="preset-break full-only" aria-hidden="true"></span>
+      <span class="preset-label full-only">Played on →</span>
+      <button class="preset-btn full-only" data-preset="projector">Projector, Whole Room</button>
+      <button class="preset-btn full-only" data-preset="phones">Student Phones</button>
+      <button class="preset-btn full-only" data-preset="lms">LMS Page</button>
+      <button class="preset-btn full-only" data-preset="lab">Computer Lab</button>
     </div>
     <p class="group-note example-note" id="exampleNote" role="status" hidden></p>
 
@@ -1072,7 +1092,7 @@
     </section>
 
     <!-- Section 3: Expert Panel -->
-    <section class="section">
+    <section class="section full-only">
       <div class="section-header">
         <span class="section-number">§ 03</span>
         <h2 class="section-title">Expert Panel</h2>
@@ -1093,10 +1113,10 @@
       <div class="type-rec" id="typeRec">
         <div class="type-rec-head"><strong>Suggested for this lesson</strong><span class="type-rec-basis" id="recBasis"></span></div>
         <div class="rec-list" id="recList"></div>
-        <p class="type-rec-empty" id="recEmpty">Enter a topic or learning objective in § 02, or choose a lesson, and suggested game types will appear here.</p>
+        <p class="type-rec-empty" id="recEmpty">Enter a topic or learning objective in the Content section, or choose a lesson, and suggested game types will appear here.</p>
         <p class="sr-only" id="recLive" role="status" aria-live="polite"></p>
       </div>
-      <details class="bring rec-ai" id="recAi">
+      <details class="bring rec-ai full-only" id="recAi">
         <summary>Ask AI to recommend a game type</summary>
         <div class="bring-body">
           <p class="type-rec-note">The suggestions above come from keywords in your topic and objective. For a second opinion that weighs the whole lesson, ask an AI assistant to choose from the same <span id="typeCount"></span> game types.</p>
@@ -1115,6 +1135,8 @@
           <div class="rec-list" id="aiRecList"></div>
         </div>
       </details>
+      <p class="picked-type simple-only" id="pickedType" role="status" hidden></p>
+      <p class="simple-only show-all-row"><button type="button" class="mini-btn" id="showAllTypes" aria-expanded="false" aria-controls="typeGrid">Show all game types</button></p>
       <div class="card-grid" id="typeGrid"></div>
       <div class="fit-note" id="fitNote">
         <strong>Why this fits</strong>
@@ -1170,7 +1192,7 @@
         </div>
         <p class="group-note" id="interactionNote" role="status" hidden></p>
 
-        <div class="field-grid two">
+        <div class="field-grid two full-only">
           <label class="field">
             <span class="field-label">Difficulty</span>
             <select id="difficulty">
@@ -1194,7 +1216,7 @@
           </label>
         </div>
 
-        <div class="field" role="group" aria-labelledby="whenLabel">
+        <div class="field full-only" role="group" aria-labelledby="whenLabel">
           <span class="field-label" id="whenLabel">When It Is Used</span>
           <div class="chips" id="whenChips">
             <button type="button" class="chip" data-val="a warm-up before instruction, to surface what players already know">Warm-up</button>
@@ -1209,7 +1231,7 @@
     </section>
 
     <!-- Section 6: Look & Feel -->
-    <section class="section">
+    <section class="section full-only">
       <div class="section-header">
         <span class="section-number">§ 06</span>
         <h2 class="section-title">Look &amp; Feel</h2>
@@ -1260,7 +1282,7 @@
     </section>
 
     <!-- Section 7: Game Features -->
-    <section class="section">
+    <section class="section full-only">
       <div class="section-header">
         <span class="section-number">§ 07</span>
         <h2 class="section-title">Game Features</h2>
@@ -1397,7 +1419,7 @@
     </section>
 
     <!-- Section 8: Accessibility & Rigor -->
-    <section class="section">
+    <section class="section full-only">
       <div class="section-header">
         <span class="section-number">§ 08</span>
         <h2 class="section-title">Accessibility &amp; Rigor</h2>
@@ -1476,7 +1498,7 @@
     </section>
 
     <!-- Section 9: Your Twist -->
-    <section class="section">
+    <section class="section full-only">
       <div class="section-header">
         <span class="section-number">§ 09</span>
         <h2 class="section-title">Your Twist</h2>
@@ -1579,7 +1601,7 @@
           <p class="bring-step">6. Get it to students</p>
           <p><strong>For one class session:</strong> open the file on the classroom computer and project it. No hosting is needed.</p>
           <p><strong>For students' own devices:</strong> put the file on a free static web host such as GitHub Pages or Netlify, then post the link in your LMS or embed the page there. Web hosting is the most dependable route. If you asked for slots for your own audio clips, upload the clip files to the same folder as the game.</p>
-          <p><strong>Uploading the file straight to your LMS:</strong> this is the least dependable route. Some systems block the scripts in an uploaded HTML file, and in Canvas that depends on how your college's administrator has set it up. Turn on "Safe to embed in an LMS page" in § 07, and test in student view before you assign it.</p>
+          <p><strong>Uploading the file straight to your LMS:</strong> this is the least dependable route. Some systems block the scripts in an uploaded HTML file, and in Canvas that depends on how your college's administrator has set it up. Turn on "Safe to embed in an LMS page" under Game Features in Full view, and test in student view before you assign it.</p>
           <p><strong>Before you share:</strong> check that the game asks students for no more than initials or a first name and does not send what they type anywhere. Add your name, the course, and a note that AI tools helped build it.</p>
         </div>
       </details>
@@ -5496,6 +5518,87 @@ function exampleFromLink() {
 }
 
 /* ============================================================
+   Simple and Full views
+   Simple shows the few choices that shape a game most; everything it
+   hides keeps its value and still goes into the prompt. The choice of
+   view is remembered in this browser and survives Start over.
+============================================================ */
+const MODE_KEY = 'game-prompt-studio-mode-v1';
+let viewMode = 'simple';
+
+/* How many settings that Simple hides differ from their defaults. */
+function hiddenSettingsCount() {
+  const d = DEFAULT_STATE;
+  let n = 0;
+  ['difficulty', 'setting', 'when', 'style', 'tone', 'color', 'theme', 'extra'].forEach(k => { if (state[k] !== d[k]) n += 1; });
+  Object.keys(d.toggles).forEach(k => { if (state.toggles[k] !== d.toggles[k]) n += 1; });
+  const dp = new Set(d.personas);
+  if (state.personas.size !== dp.size || [...state.personas].some(x => !dp.has(x))) n += 1;
+  return n;
+}
+
+function renderSimpleExtras() {
+  const more = $('moreSet');
+  if (!more) return;
+  const n = viewMode === 'simple' ? hiddenSettingsCount() : 0;
+  if (n > 0) {
+    more.innerHTML = `${n} more ${n === 1 ? 'setting is' : 'settings are'} set in Full view and included in the prompt. <button type="button" class="link-btn" id="moreSetBtn">Show Full view</button>`;
+    more.hidden = false;
+  } else {
+    more.hidden = true;
+    more.textContent = '';
+  }
+  const t = GAME_TYPES.find(x => x.id === state.gameType);
+  const picked = $('pickedType');
+  picked.textContent = t ? `Selected: ${t.name}${t.mode === 'action' ? ' (advanced, real-time)' : ''}` : '';
+  picked.hidden = !t;
+}
+
+function renumberSections() {
+  let n = 0;
+  document.querySelectorAll('.builder-column .section').forEach(sec => {
+    const num = sec.querySelector('.section-number');
+    if (!num) return;
+    if (getComputedStyle(sec).display === 'none') return;
+    n += 1;
+    num.textContent = '§ ' + String(n).padStart(2, '0');
+  });
+}
+
+function setAllTypes(open) {
+  document.body.classList.toggle('all-types', open);
+  const btn = $('showAllTypes');
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Hide the full list' : `Show all ${GAME_TYPES.length} game types`;
+}
+
+function setViewMode(mode, remember) {
+  viewMode = mode === 'full' ? 'full' : 'simple';
+  document.body.classList.toggle('simple', viewMode === 'simple');
+  $('modeSimple').setAttribute('aria-pressed', String(viewMode === 'simple'));
+  $('modeFull').setAttribute('aria-pressed', String(viewMode === 'full'));
+  $('modeHint').textContent = viewMode === 'simple'
+    ? 'The few choices that matter most. Everything else uses sensible defaults.'
+    : 'Every option: expert panel, look and feel, features, audio, accessibility, and more.';
+  setAllTypes(false);
+  renumberSections();
+  renderSimpleExtras();
+  if (remember) { try { localStorage.setItem(MODE_KEY, viewMode); } catch (e) {} }
+}
+
+function wireViewMode() {
+  let saved = '';
+  try { saved = localStorage.getItem(MODE_KEY) || ''; } catch (e) {}
+  setViewMode(saved === 'full' ? 'full' : 'simple', false);
+  $('modeSimple').addEventListener('click', () => setViewMode('simple', true));
+  $('modeFull').addEventListener('click', () => setViewMode('full', true));
+  $('showAllTypes').addEventListener('click', () => setAllTypes(!document.body.classList.contains('all-types')));
+  $('moreSet').addEventListener('click', ev => {
+    if (ev.target.closest('#moreSetBtn')) { setViewMode('full', true); $('modeFull').focus(); }
+  });
+}
+
+/* ============================================================
    Prompt bar for narrow screens, where the prompt sits below the form
 ============================================================ */
 function syncPromptBar() {
@@ -5507,12 +5610,14 @@ function syncPromptBar() {
 function updatePrompt() {
   reconcileInteraction();
   reconcilePlayers();
+  renderSimpleExtras();
   renderPrompt();
   syncPromptBar();
   saveState();
 }
 
 function wireExtras() {
+  wireViewMode();
   populateExamples();
   $('exampleSelect').addEventListener('change', ev => { if (ev.target.value) loadExampleById(ev.target.value); });
   $('exampleUndo').addEventListener('click', undoExample);
