@@ -4244,7 +4244,7 @@ function buildInteraction(t) {
     out.push('Use pointer events so that mouse and touch both work, and give every manipulation a keyboard path (Tab and Enter to pick up and place, arrow keys to move or adjust).');
     if (t && t.mode === 'action') out.push(`${t.name} is normally a real-time game. Build it without time pressure: the player positions or chooses, then commits each move.`);
   } else {
-    out.push('Interaction level: action (advanced). Build a real-time game drawn on a <canvas>, with a game loop that uses requestAnimationFrame, scales movement by elapsed time, and pauses when the player presses Pause or the tab is hidden.');
+    out.push('Interaction level: action (advanced). Build a real-time game drawn on a <canvas>, with a game loop that uses requestAnimationFrame, scales movement by elapsed time, and pauses when the player presses Pause or the tab is hidden. Cap the elapsed time at about 50 milliseconds per frame, so that nothing jumps across the screen after a stall or a return to the tab.');
     if (t && t.mode !== 'action') out.push(`Give ${t.name} a real-time form that keeps its core idea.`);
     out.push('The course content must be what the player acts on: everything caught, steered into, stopped, or built is a content decision, with right and wrong targets drawn from the content data. Knowing the content must matter more than reflexes.');
     out.push('Show evidence, never verdicts. The text on a moving object is the thing to be judged (the actual address, value, term, clause, or example), not a label that names the answer. Someone who has not learned the content must not be able to score by spotting words such as "fake", "valid", or "correct". Give each content item a separate short on-screen text for this, about 30 characters at most, and keep the fuller scenario for briefings and the review.');
@@ -4258,6 +4258,9 @@ function buildInteraction(t) {
     out.push('Hints and power-ups may reveal the answer for one object at most, never for everything on screen.');
     out.push('Draw at the device pixel ratio and set text sizes in CSS pixels, so labels are as readable on a phone as on a projector. Wrap a long label onto two lines; never shrink it.');
     out.push('Controls: arrow keys or WASD plus the space bar, and on-screen touch buttons or drag on phones and tablets. Teach the controls on a short practice level before scoring starts, and keep a Pause button visible.');
+    out.push('Make the controls feel instant. Keep track of which keys and touch buttons are held down and move the player on every frame while they are held; never rely on the keyboard repeat rate. A press takes effect on the very next frame, and the player moves fast enough to cross the playfield in about one second.');
+    out.push('Make contact fair. Use slightly generous hit areas for catching, collecting, and hitting a target, and slightly smaller ones for anything that harms the player, so that a near miss never feels like a cheat.');
+    out.push('Restart is instant: from the game-over or results screen, one key press or one tap starts a new run without reloading the page.');
     out.push('After each round or wave, list what the player got right and wrong with the reasons, because there is no time to read explanations during play.');
     out.push('Accessible mode (required): the start screen offers a turn-based mode that covers exactly the same content with no time pressure and with full keyboard and screen-reader support. It earns the same score and completion credit, and it is the default when the device asks for reduced motion.');
     out.push('Build in this order so that the result works: the content data block, then the turn-based mode, then the action mode. Before finishing, walk through start, play, win, lose, pause, and restart in both modes and fix anything that breaks.');
@@ -4265,6 +4268,7 @@ function buildInteraction(t) {
   out.push('Wherever answer options are listed, store them without letters and shuffle their order on every play, so the correct one never sits in a fixed position.');
   if (lv !== 'turn' && /Whole class/.test(state.players)) out.push('On the shared screen, the teams direct the moves and the person at the keyboard or touch screen carries them out. Do not reduce the game to recording each team\'s letter choice.');
   if (g.juice) out.push('Animated feedback: score pops, short bursts, smooth transitions between screens, and a visible reaction in the game world to every move. Keep each effect under half a second and turn all of it off in reduced-motion mode.');
+  if (g.juice && lv === 'action') out.push('In the action mode, every hit, catch, and miss gets arcade feedback: a brief flash on the object, a small burst of particles, a score number that pops up at that spot, and a light screen shake of a few pixels on a miss or lost life. Speed-ups and new levels are announced with a short on-screen banner.');
   if (g.combos) out.push('A streak multiplier that grows with consecutive correct moves, resets gently on a miss, and is always shown on screen.');
   if (g.levels) out.push('At least three levels, each adding a new twist or harder content, with a short summary screen between levels.');
   if (g.lives) out.push('Lives or a health bar in place of a simple miss count. ' + (g.lowstakes ? 'Running out restarts the current level only, never the whole game.' : 'When they run out, show the review of missed concepts and offer another try.'));
@@ -4339,6 +4343,7 @@ function buildAudio() {
   const g = state.toggles, out = [];
   if (!hasAudio()) return '';
   if (g.sound) out.push('Sound effects: short, distinct sounds for a correct answer, a wrong answer, a button press, and finishing the game, generated in code with the Web Audio API (no audio files). Keep them brief and pleasant. The sound for a wrong answer must never be harsh or mocking.');
+  if (g.sound && state.interaction === 'action') out.push('Action-mode sounds: also give a very short sound to each player action (move or jump, fire, catch, or block), to a lost life, to a growing streak (rising in pitch), and to each speed-up or new level, so that the pace can be heard as well as seen.');
   if (g.music) out.push('Background music: a gentle, low-volume loop composed in code with the Web Audio API (no audio files). It must be original rather than an imitation of an existing song, fit the tone of the game, and be able to run for the whole game without becoming irritating. Music has its own on/off control.');
   if (g.narration) out.push('Read-aloud: a "listen" button on every question, set of answer choices, and feedback message that reads the text aloud with the browser\'s built-in speech synthesis (the Web Speech API), plus a setting to read everything automatically and a speed control. Stop any speech in progress when the player moves on. If speech synthesis is not available, hide the read-aloud controls instead of showing an error.');
   if (g.listening) out.push('Listening questions: wherever it suits the topic, make at least a quarter of the challenges ones in which the player listens and then answers (for example a tone, interval, rhythm, signal, pattern, or spoken term). Synthesize a sound in code only where that can be done accurately. Do not imitate a real recorded sound, such as a heart, an engine, or a spoken accent, with synthesized tones: ' + (g.clips ? 'use an instructor clip slot for those.' : 'leave those out and say which ones would need a recording.') + ' Every listening question has a replay button with unlimited replays.');
@@ -4394,7 +4399,7 @@ function buildTechnical() {
   out.push(state.interaction === 'turn'
     ? 'Handle every game state without errors: start, play, a wrong answer, the last question, the results screen, and restart.'
     : 'Handle every game state without errors: start, play, a wrong move, the last challenge, the results screen, and restart.');
-  if (state.interaction === 'action') out.push('Size the canvas to its container, redraw on resize, and keep the frame rate steady on a phone.');
+  if (state.interaction === 'action') out.push('Give the playfield a fixed logical size and aspect ratio, and scale the whole canvas to fit its container (centered, with empty margins if needed), so that distances, speeds, and difficulty are the same on a phone, a laptop, and a projector. Redraw on resize and keep the frame rate steady on a phone.');
   out.push('Comment the code clearly so an instructor or a student could read and modify it afterward.');
   return out.map(x => '• ' + x).join('\n');
 }
